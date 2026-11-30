@@ -53,8 +53,10 @@ npm run render:icons       # favicon + app icons from AlpacaBadge (needs Chrome)
 
 ## Open items
 
-- **Validator false positives:** 6 warnings on -ομαι/-άμαι forms in e2 (έρχεται, κοιμούνται…), because `stem()` cuts έρχομαι to ερχο-. Proposed fix in `stem()`: `if ((x.endsWith("ομαι") || x.endsWith("αμαι")) && x.length > 6) return x.slice(0, -4);`. Not applied yet; it is waiting for the owner's OK.
-- **Vocabulary debt for epoch 3:** `το σχολείο`, `η τράπεζα` (used in texts, never taught).
+- **Epoch 3 facts to confirm with the owner:** bus 425 fare (texts say 1,50 €; web sources say 2,40–2,70 € cash), frequency (texts: every half hour) and ride time (20 minutes). In e3 l06, l15, l19, l20.
+- **Vocabulary debt for epoch 4:** listed in `docs/LESSON_PROMPT.md` «Vocabulary discipline».
+- **Dictation with numbers:** `listen` answers spell numbers as words, so digits are marked wrong. Accepting digits belongs in `checkAnswer`; not done.
+- **Validator gap:** an adjective taught nowhere can pass as typed (`μεσαίο` in e3-l16 did); `stem()` is too generous.
 - **Offered but not done:**
   - lazy-loading the 530 KB word deck;
   - push reminders (declined for now: they need a small server, since iOS PWAs only get Web Push from the home-screen app);

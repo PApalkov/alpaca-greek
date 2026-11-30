@@ -8,7 +8,8 @@ export function normalizeAnswer(s: string): string {
   return s
     .normalize("NFC")
     .toLocaleLowerCase("el")
-    .replace(/[.,;!?·…"«»]/g, "")
+    .replace(/[—–]/g, " ")
+    .replace(/[.,:;!?·…"«»]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/σ(?=\s|$)/g, "ς");

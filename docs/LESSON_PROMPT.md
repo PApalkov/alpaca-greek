@@ -53,15 +53,17 @@ Alpaca Greek is a course for a Russian speaker who lives in Cyprus (Larnaca) and
 
 Characters are persistent. Use these facts and never contradict them; invent a new name (not a new biography for an old name) when a scene needs someone else.
 
-- **Πάβελ** — the learner. 35, from Russia, lives alone in a flat in the centre of Larnaca, works from home at the computer (IT), learns Greek at a language school. One brother (28) and his parents, all in Russia; **no sister**. Mobile 99 45 28 36. Works 9:00–18:00; coffee at «Θάλασσα» at 8:30 most mornings; Greek lessons Monday and Wednesday 18:30–20:00, conversation club Thursday 19:00 at «Θάλασσα» (run by Ελένη); shops once a week, Friday evening. Bought a new laptop (590 €) in e2-l06. His flat: living room with an old sofa, a big table, two chairs, a small balcony. Do not give him a wife, children or a job in Cyprus: dialogues ask him about Russia and his life here, not about a family you invented.
-- **Άννα** — Greek from Athens, 32, works in a bank in the centre of Larnaca, lives in Limassol with her son. Big family in Greece (brother in Athens with a daughter, two sisters in Thessaloniki, father a teacher, mother in a bank). Pavel's friend. Greek is her native language: she never *learns* Greek. No husband is ever mentioned; do not invent one. Finishes work at 16:30, lunch break 13:00–14:00.
-- **Νίκος** — Cypriot from Larnaca, 35, works in the καφετέρια «Θάλασσα» in the centre, lives in the centre with Μαρία and their daughter (6). Two brothers in Nicosia, one sister in Larnaca. Mobile 96 73 15 40. Wakes at 6, works 7:45–16:00, Sundays off. Μαρία works evenings (17:00–24:00) and sleeps in the morning; their daughter is at school 7:45–14:00.
+- **Πάβελ** — the learner. 35, from Russia, lives alone in a flat in the centre of Larnaca, works from home at the computer (IT), learns Greek at a language school. One brother (28) and his parents, all in Russia; **no sister**. Mobile 99 45 28 36. Works 9:00–18:00; coffee at «Θάλασσα» at 8:30 most mornings; Greek lessons Monday and Wednesday 18:30–20:00, conversation club Thursday 19:00 at «Θάλασσα» (run by Ελένη); shops once a week, Friday evening. Bought a new laptop (590 €) in e2-l06. His flat: living room with an old sofa, a big table, two chairs, a small balcony; address οδός Ζήνωνος Κιτιέως 12, Larnaca centre (e3-l03), five minutes on foot from «Θάλασσα». Goes to the gym (e2-l16, e3-l18). Stays in Larnaca for Christmas (e3-l02). In epoch 3 (December): lunch at Giorgos's on a Sunday (e3-l04), forgot his phone there (e3-l06), school trip to Nicosia on Sunday 14 December with Katya and Eleni (e3-l09–l11), Sunday lunch at Nikos and Maria's on 21 December (e3-l12), a cold and a doctor's visit before Christmas (e3-l18). His home internet is down for a few days in mid-December, so he works mornings at «Θάλασσα» (e3-l08). Do not give him a wife, children or a job in Cyprus: dialogues ask him about Russia and his life here, not about a family you invented.
+- **Άννα** — Greek from Athens, 32, works in a bank in the centre of Larnaca (οδός Ερμού 48, e3-l03), lives in Limassol with her son. Big family in Greece (brother in Athens with a daughter, two sisters in Thessaloniki, father a teacher, mother in a bank). Pavel's friend. Greek is her native language: she never *learns* Greek. No husband is ever mentioned; do not invent one. Finishes work at 16:30, lunch break 13:00–14:00.
+- **Νίκος** — Cypriot from Larnaca, 35, works in the καφετέρια «Θάλασσα» in the centre, lives in the centre with Μαρία and their daughter (6). Two brothers in Nicosia, one sister in Larnaca. Mobile 96 73 15 40. Wakes at 6, works 7:45–16:00, Sundays off. Μαρία works evenings (17:00–24:00) and sleeps in the morning; their daughter is at school 7:45–14:00 at the school by Agios Lazaros, where Σοφία is her teacher (e3-l01). Nikos walks to work (10 minutes); Maria cycles to the taverna (e3-l06). The café's landline is 24 65 43 21 (e3-l08).
 - **Μαρία** — Greek from Athens, Nikos's wife, works in a taverna by the sea.
-- **Ελένη** — Greek from Athens, 30, Pavel's Greek teacher (the «Δασκάλα» in class scenes from e1-l07 on). Moves next door to Pavel in e1-l12 and greets him as her student. Teaches in the evening. Two brothers and a sister.
-- **Κάτια** — Russian, Pavel's classmate from e1-l13 (they learn Greek together with Ελένη). Lives with Ελένη in a two-bedroom flat next to Pavel (Katya has the small room; rent 600 € a month, split), works Tue/Thu/Fri/Sat 19:00–24:00 in a taverna on Φοινικούδες, sleeps until 10, does not eat fish. Brother (18) and parents in Russia.
-- **Γιώργος** — Cypriot, 34, Nikos's friend, works at Larnaca airport, married, two children. Pavel met him at the «Θάλασσα» in e1-l15.
-- **Αντρέας and Σοφία** — neighbours from Limassol (Αντρέας 28, works in a bank; Σοφία a teacher), son 5, daughter 2; Σοφία's mother is Russian, so she learns Russian.
-- **Κώστας and Ρένα** — new neighbours of Pavel and Sofia from e2-l12: a young couple with two small daughters; Κώστας from Nicosia, tall and dark; Ρένα from Thessaloniki, short and blonde.
+- **Ελένη** — Greek from Athens, 30, Pavel's Greek teacher (the «Δασκάλα» in class scenes from e1-l07 on). Moves next door to Pavel in e1-l12 and greets him as her student. Teaches in the evening at the school «Άλφα». Two brothers and a sister. Mobile 99 38 17 52 (e3-l09). Organises the school's Sunday trip to Nicosia (e3-l09).
+- **Κάτια** — Russian, Pavel's classmate from e1-l13 (they learn Greek together with Ελένη). Lives with Ελένη in a two-bedroom flat next to Pavel (Katya has the small room; rent 600 € a month, split), works Tue/Thu/Fri/Sat 19:00–24:00 in a taverna on Φοινικούδες, sleeps until 10, does not eat fish. Brother (18) and parents in Russia; a grandmother who likes museums (e3-l11).
+- **Γιώργος** — Cypriot, 34, Nikos's friend, works at Larnaca airport, married (his wife is never named), two children (a son and a daughter). Pavel met him at the «Θάλασσα» in e1-l15. Lives at οδός Αρτέμιδος 15 near the airport, a big house opposite a school; mobile 99 27 64 03, home 24 62 18 95 (e3-l04–l05). Drives to work, finishes at 15:00 (e3-l19); takes the family to Troodos for the snow (e3-l10).
+- **Αντρέας and Σοφία** — neighbours from Limassol (Αντρέας 28, works in a bank; Σοφία a teacher at the primary school by Agios Lazaros, where Nikos's daughter is in her class; mobile 99 61 20 47), son 5, daughter 2; Σοφία's mother is Russian, so she learns Russian. Σοφία drinks her morning coffee at «Θάλασσα» (e3-l01).
+- **Κώστας and Ρένα** — new neighbours of Pavel and Sofia from e2-l12: a young couple with two small daughters; Κώστας from Nicosia, tall and dark; Ρένα from Thessaloniki, short and blonde. They spend Christmas (23 Dec – 4 Jan) at Rena's parents' in Thessaloniki; Pavel waters their balcony flowers (e3-l14). Kostas asks Pavel's advice about a laptop (e3-l15).
+- **Ίρα** — a new Russian student who joins Eleni's class in January (e3-l15, l20); not met yet, only written to.
+- One-off names used in epoch 3: ο κύριος Γιάννης (the corner shop opposite Pavel's building), ο κύριος Μιχάλης (a teacher at the school), ο Σταύρος (gym trainer), the gym «Ήλιος» on Ερμού 12, the language school «Άλφα».
 - Roles without a biography: Σερβιτόρος, Πωλήτρια, Ταξιτζής, Γιατρός, and one-off people with a new name.
 
 **Who knows whom.** Everyone above knows Pavel by the end of epoch 1, so nobody introduces themselves to him again, and nobody asks him what they already know (Anna knows where he is from). A scene where Pavel meets someone needs a new person. When a scene adds a lasting fact (a new job, a move, a pet), add it to this list in the same change.
@@ -163,13 +165,16 @@ The Russian sentence must have **one** natural Greek rendering, up to the varian
 
 Everything else is yours. For every `translate` and typed `gap`, go down this list and add each variant that applies:
 
-1. **Subject pronoun** for the 3rd person: if the Russian has «он / она / они», accept the form with `αυτός / αυτή / αυτοί` (`Είναι από την Κύπρο.` / `Αυτή είναι από την Κύπρο.`).
+1. **Subject pronoun** in a second clause or after a topic (`Τα κλειδιά; Εγώ δεν τα βρίσκω.`) is not automatic: the checker only adds it at the start of the whole answer, after the verb or at the end. And for the 3rd person: if the Russian has «он / она / они», accept the form with `αυτός / αυτή / αυτοί` (`Είναι από την Κύπρο.` / `Αυτή είναι από την Κύπρο.`).
 2. *(automatic: μία / μια)*
 3. *(automatic: 3rd plural doublets)*
 4. **Final ν**: `answer` always writes `δεν`, `την`, `στην`, `τον`, `στον` (ν kept before vowels and κ, π, τ, μπ, ντ, γκ, τσ, τζ, ξ, ψ; `τον`/`στον` keep it always). Before the other consonants `answer` writes `τη` / `στη` (`τη Δευτέρα`); the kept ν and `δε` / `δεν` there are handled by the checker. Never accept `δε καταλαβαίνω`, `δε τρώω`, `τη Κύπρο`: those are the mistakes the course teaches against.
 5. **Optional words**: `χρονών` after an age, `παρακαλώ` at the end of an order, `κι` for `και` before a vowel.
 6. **Order**: time words first or last (`Αύριο θέλουμε…` / `Θέλουμε… αύριο`); «а я — в Ларнаке» with `και εγώ` / `κι εγώ` / `αλλά εγώ μένω`.
-7. **Two taught phrasings** of one meaning (`Είναι καλή ταβέρνα;` / `Είναι μια καλή ταβέρνα;`).
+7. **Two taught phrasings** of one meaning (`Είναι καλή ταβέρνα;` / `Είναι μια καλή ταβέρνα;`), including `ένα` / `το` when the lesson's own text uses the other.
+8. **Gender of the speaker**: when the answer has a 1st-person adjective, accept the feminine too (`άρρωστος` / `άρρωστη`).
+9. **Clitic topic**: accept both `Ο χάρτης; Τον έχω.` and `Τον χάρτη; Τον έχω.`
+10. **Order with πονάει / αρέσει**: `Με πονάει το κεφάλι` / `Το κεφάλι μου πονάει` / `Πονάει το κεφάλι μου`.
 
 What is **not** accepted: a less-taught synonym (όμορφος for ωραίος in A1), a different tense, Cypriot forms (εν, τζαι, έσσω).
 
@@ -178,11 +183,12 @@ What is **not** accepted: a less-taught synonym (όμορφος for ωραίος
 - The answer is one form; the hint names the slot (`"быть: вы"`, `"артикль: вин. мн."`). If two forms fit the slot (`επειδή` / `γιατί`, `είστε` / `είσαστε`), list them in `accept`.
 - Everything the learner needs is in the prompt or the hint; never rely on a dialogue line they may not remember.
 - A transformation gap shows its source: `"Έχω ένα παιδί. → Έχω δύο ___."`.
+- If the gap is followed by μου / σου / σας…, check whether the answer needs the second accent (`η διεύθυνσή σας`); if it does, move the possessive out of the prompt.
 - `options` only when choosing is the point (articles); the app records an answer chosen from options as «hinted».
 
 ### `build`
 
-One sentence per build, and no adverbial that can move to the front or the back (`όλη μέρα`, `σε παρακαλώ`, `το βράδυ`, `αύριο`): tiles keep their capitals, so a second sentence gives itself away (`Τα` in `Χαίρω πολύ! Τα λέμε!`). Tiles must assemble in exactly one natural order. Do not use a sentence whose adverb or object can move (`Μιλάμε λίγο ελληνικά` is borderline; `Θέλεις να δουλεύεις εδώ;` is fine). `extra` tiles are wrong *forms* of answer words (ένας for έναν, τη for την), not unrelated words.
+One sentence per build, and no adverbial that can move to the front or the back (`όλη μέρα`, `σε παρακαλώ`, `το βράδυ`, `αύριο`): the first tile is lowercased (`sentenceTiles`), so nothing gives the order away. Tiles must assemble in exactly one natural order. Do not use a sentence whose adverb or object can move (`Μιλάμε λίγο ελληνικά` is borderline), and no yes/no question with είναι + adjective (`Η ομπρέλα σου είναι μεγάλη;` = `Είναι μεγάλη η ομπρέλα σου;`). `extra` tiles are wrong *forms* of answer words (ένας for έναν, τη for την), not unrelated words, and each must make the sentence ungrammatical, not merely different from the Russian: no other person of the verb when the Russian is impersonal, no τον / το for «его». A build is never the same sentence as a translate or listen of the same step.
 
 ### `spot`
 
@@ -190,7 +196,7 @@ The bracketed part must make the sentence **ungrammatical in every reading**, no
 
 ### `listen`
 
-Sentences taken from this lesson's text, 3–8 words, with a stress or spelling point in them (double accent, final ς, ει/οι). Numbers and phone numbers are good dictations.
+Sentences taken from this lesson's text, 3–8 words, with a stress or spelling point in them (double accent, final ς, ει/οι). Numbers are checked as words, so a learner who types digits is marked wrong: no house numbers or prices in `listen`.
 
 ### `choose`
 
@@ -209,7 +215,7 @@ Rules:
 - A word may be a **typed answer** (gap, translate, build, listen) only if it is in `words` or `extraWords` of this or an earlier lesson. Check every answer against the taught set; in epoch 1, `βλέπω`, `περιμένω`, `γυναίκα`, `έρχεσαι`, `μεγάλη` were typed answers before they were taught — do not repeat that.
 - A new word that is used nowhere in its lesson is a bug (epoch 1 had `η πόλη`, `το όνομα`, `κακός`, `κολυμπάω`, `γράφω`). If the lesson cannot use a planned word twice, move it to a later lesson.
 - Prefer deck words with low `day` numbers; an A1 lesson should not introduce a day-145 word (`κολυμπάω`) while day-20 words (το πρωί, το βράδυ, η μέρα) are still untaught but used.
-- A word that appears in three or more texts must be taught somewhere (the validator only checks typed answers). Current debt to place in epoch 3: `το σχολείο`, `η τράπεζα`.
+- A word that appears in three or more texts must be taught somewhere (the validator only checks typed answers). `το σχολείο` and `η τράπεζα` were taught in epoch 3 (l01, l03). Debt for epoch 4: `η εκκλησία`, `το περίπτερο`, `ανοιχτός`, `η είσοδος` / `η έξοδος`, `η ζωή`, `σημαντικός`, `χιονίζει` (used in e3 texts, never taught), and the ten months that e3-l07 only shows in a table.
 - Each lesson's `write` model and essay requirements use only taught words, and are true to «The people»: the model is what the learner copies (epoch 1 had `γονείς`, `Μόσχα`, `κουζίνα` in models, and a model that gave Pavel a sister).
 
 ## Language rules
@@ -218,6 +224,11 @@ Rules:
 - Final ν as in the `accept` policy above. Final `ς`. The question mark is `;`.
 - **No Latin letters inside Greek text** (o/ο, a/α, v/ν and x/χ look the same; the validator checks).
 - **Future before epoch 6**: θα + present appears only with a state verb (είμαι, έχω, ξέρω, μένω), a duration (όλη μέρα, μέχρι τις…) or a frequency (κάθε…, από τη Δευτέρα). Never model it for a single completed action (`θα καθαρίζω το Σάββατο`); write `θα είμαι` / `θα έχω` / `θα πάω` / `θα κάνω`, or the present (`Το Σάββατο καθαρίζω`).
+- **`να` before epoch 6**: `να` + present only (a) with a frequency or habit marker (`κάθε πρωί`, `πάντα`, `δύο φορές την εβδομάδα`), (b) for a general rule or standing permission, or (c) with a one-stem verb: πάω, κάνω, έχω, είμαι, περιμένω, ξέρω. A single request is a present-tense question (`Λες ξανά το τηλέφωνο;`, `Μου δίνεις το αλάτι;`). A bounded occasion (`τρεις μέρες`, `σήμερα`, `το Σάββατο`, `στις οκτώ`) never follows `να` + present: `Μπορείς να λες ξανά;` and `Πρέπει να μένετε στο σπίτι τρεις μέρες` are wrong Greek. The Russian line uses the imperfective too («приходить», not «прийти»).
+- **Present for other times**: do not narrate a past event in direct speech in the present (`Το πρωί παίρνεις το λάθος κλειδί`) and do not predict in the present (`σε έξι μήνες μιλάτε`); use a present state (`Έχεις το λάθος κλειδί`) or `θα` + state/habit. Pavel does not live in Russia: no present-tense habits of his there.
+- **Common words**: before paraphrasing around an untaught everyday word (`δωρεάν`, `η είσοδος`, `η ζωή`), check the deck and teach it. `Το νερό δεν κοστίζει` is not Greek for «бесплатно».
+- **Grammar claims** are checked against a counter-example before they are written: a rule stated for nouns is tried on a feminine (the genitive stress shift is for -ος / -ο, not `της θάλασσας`), and «так не говорят» only for what natives really do not say (`πονάω το κεφάλι μου` is everyday Greek).
+- **Local facts** (fares, timetables, distances, opening hours in Larnaca) are things the learner can check on the street: verify them or keep them vague.
 - Grammar appears in the order of the curriculum. Before a form is taught, it may appear in a dialogue only as a fixed phrase, and never as an exercise answer.
 - Every Greek sentence must be natural and correct. Check each one twice: articles agree with gender and case, stress moves where it should (`δάσκαλος → δασκάλου`, `άνθρωποι → ανθρώπους`), verb endings match the person and tense, and the sentence is something a native would say in that situation (`αλλά όχι ακριβό`, not `αλλά δεν θέλω ένα ακριβό`).
 - Russian text is natural Russian. Comprehension questions test understanding of the text, not knowledge of the world.
@@ -249,7 +260,8 @@ Re-read every lesson you wrote as the learner, in order, and fix what you find. 
 3. **Taught-before-typed**: for every typed answer, every word is taught by now. For every new word, find its two uses.
 4. **`accept` walk**: for every `translate` and typed `gap`, go through the seven-point policy. Delete any `δε`/`τη` before κ, π, τ, μπ, ντ, γκ, τσ, τζ, ξ, ψ.
 5. **Spot**: each bracketed part is ungrammatical in every reading.
-6. **Build**: only one natural order; `extra` are wrong forms of answer words.
+6. **Build**: only one natural order; `extra` are wrong forms of answer words that make the sentence ungrammatical; not a copy of a translate or listen in the same step.
+6a. **`να` clauses**: list every `να` + present in the epoch and mark what licenses it: a habit marker, a general rule, or a one-stem verb. Rewrite the rest.
 7. **Naturalness**: read each Greek line aloud as a Larnaca local; rewrite anything you would not say. Read each Russian line as a Russian; rewrite glosses.
 8. **Tics**: count Ωραία! / Εντάξει! / Τα λέμε! at line ends; keep each at most twice per ten lessons.
 9. **Practice and test weight**: count the words of each practice and test reading (≥ 120 and 80–150 in A1); a listening text with its own questions; 18–25 exercises; write down the test's language items against the core lessons they check, and include the mini-cloze.

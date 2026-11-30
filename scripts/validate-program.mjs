@@ -160,10 +160,12 @@ for (const epoch of EPOCHS) {
 const strip = (w) => plain(w).replace(/ς/g, "σ").replace(/[^\p{L}]/gu, "");
 /**
  * Cuts at most 3 letters of ending. Short words stay almost whole (γεια → γει, ναι → ναι, not γε, να),
- * longer ones keep at least 4 letters; verbs lose -ω or -άω (έχω → εχ, μιλάω → μιλ).
+ * longer ones keep at least 4 letters; verbs lose -ω or -άω (έχω → εχ, μιλάω → μιλ) and
+ * -ομαι or -άμαι (έρχομαι → ερχ, κοιμάμαι → κοιμ, so έρχεται and κοιμούνται match).
  */
 const stem = (w) => {
   const x = strip(w);
+  if ((x.endsWith("ομαι") || x.endsWith("αμαι")) && x.length > 6) return x.slice(0, -4);
   if (x.endsWith("αω") && x.length > 4) return x.slice(0, -2);
   if (x.endsWith("ω") && x.length > 2) return x.slice(0, Math.min(x.length - 1, Math.max(3, x.length - 3)));
   if (x.length <= 3) return x;
@@ -181,7 +183,7 @@ const IRREGULAR = {
  * checked like any other word unless it is here; add new characters and places as they appear.
  */
 const NAMES = new Set(
-  "Πάβελ Άννα Νίκος Μαρία Ελένη Κάτια Γιώργος Αντρέας Σοφία Λένα Κώστας Ρένα Θεσσαλονίκη Μακένζι Νάπα Δασκάλα Σερβιτόρος Πωλήτρια Λάρνακα Λεμεσός Λευκωσία Αθήνα Μόσχα Φοινικούδες Θάλασσα"
+  "Πάβελ Άννα Νίκος Μαρία Ελένη Κάτια Γιώργος Αντρέας Σοφία Λένα Κώστας Ρένα Θεσσαλονίκη Μακένζι Νάπα Δασκάλα Σερβιτόρος Πωλήτρια Λάρνακα Λεμεσός Λευκωσία Αθήνα Μόσχα Φοινικούδες Θάλασσα Ερμού Γιάννης Μιχάλης Αρτέμιδος Ζήνωνος Κιτιέως Αγίου Λαζάρου Τρόοδος Άλφα Ελευθερίας Σταύρος Ίρα"
     .split(" ")
     .map(stem),
 );
