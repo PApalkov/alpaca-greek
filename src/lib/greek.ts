@@ -9,7 +9,7 @@ export function normalizeAnswer(s: string): string {
     .normalize("NFC")
     .toLocaleLowerCase("el")
     .replace(/[—–]/g, " ")
-    .replace(/[.,:;!?·…"«»]/g, "")
+    .replace(/[.,:;!?·…"«»'’ʼ]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/σ(?=\s|$)/g, "ς");
@@ -22,15 +22,25 @@ export type Verdict = "correct" | "accent" | "wrong";
  * Variants every answer gets for free (so lesson authors do not have to list them):
  * an optional subject pronoun for 1st/2nd person verbs (Εγώ δεν καταλαβαίνω, Πού δουλεύεις εσύ;)
  * standard doublets (μία/μια, μιλώ/μιλάω, μιλά/μιλάει, μιλούμε/μιλάμε, -ουνε/-ουν, καινούργιος, αβγό/αυγό,
- * εφτά, οχτώ, εννιά, εφτακόσια…) and a kept final ν where it is not needed (την Δευτέρα).
+ * εφτά, οχτώ, εννιά, εφτακόσια…, καμία/καμιά, τίποτα/τίποτε, and -ώ verbs that conjugate in -άς: προτιμώ/προτιμάω)
+ * κι/και before a vowel, είσαστε, εάν, ακόμη, ανοικτός, πάρκινγκ, εταιρία; an apostrophe is ignored (σ' αυτόν);
+ * a kept final ν where it is not needed (την Δευτέρα, μην μιλάτε), and the ν of τον / στον / έναν / κανέναν
+ * dropped before a continuant, as the traditional school rule has it (το χειμώνα, ένα λογαριασμό).
  */
 export function checkAnswer(input: string, answers: string[]): Verdict {
   const got = normalizeAnswer(input);
-  const all = answers.flatMap((a) => withPronounVariants(normalizeAnswer(a)));
+  const all = answers.flatMap((a) => withPronounVariants(normalizeAnswer(a))).flatMap((a) => [...new Set([a, dropNu(a)])]);
   if (all.some((a) => canon(a) === canon(got))) return "correct";
   if (all.some((a) => canonPlain(stripMarks(a)) === canonPlain(stripMarks(got)))) return "accent";
   return "wrong";
 }
+
+/**
+ * The expected answer with the ν of the masculine accusative dropped before β, γ, δ, ζ, θ, λ, μ, ν, ρ, σ, φ, χ
+ * (τον χειμώνα → το χειμώνα). Made from the answer only, never from what the learner typed: «τον σπίτι» for
+ * «το σπίτι» must stay wrong.
+ */
+const dropNu = (a: string) => a.replace(/(^| )(σ?το|ένα|κανένα)ν (?=[βδζθλρσφχ]|γ(?!κ)|μ(?!π)|ν(?!τ))/g, "$1$2 ");
 
 // ---------- verb person, from the deck's verbs (dictionary form: 1st person singular) ----------
 
@@ -44,6 +54,9 @@ const IRREGULAR: Record<string, Record<Person, string[]>> = {
   ακούω: { εγώ: ["ακούω"], εσύ: ["ακούς"], εμείς: ["ακούμε"], εσείς: ["ακούτε"] },
   ζω: { εγώ: ["ζω"], εσύ: ["ζεις"], εμείς: ["ζούμε"], εσείς: ["ζείτε"] },
 };
+
+/** Deck verbs written with -ώ that conjugate like μιλάω (απαντάς, απαντάει), not like μπορώ. */
+const A_TYPE = ["απαντώ", "προτιμώ", "συναντώ", "συζητώ", "αντικαθιστώ"];
 
 let personOf: Map<string, Person> | null = null;
 /** Plain (unaccented) verb form → person, for 1st/2nd person present forms of the deck's verbs. */
@@ -66,8 +79,8 @@ function verbPersons(): Map<string, Person> {
     } else if (l.endsWith("ομαι")) {
       const st = l.slice(0, -4);
       [["ομαι", "εγώ"], ["εσαι", "εσύ"], ["ομαστε", "εμείς"], ["εστε", "εσείς"]].forEach(([e, p]) => add(st + e, p as Person));
-    } else if (l.endsWith("αω")) {
-      const st = l.slice(0, -2);
+    } else if (l.endsWith("αω") || A_TYPE.includes(lemma)) {
+      const st = l.endsWith("αω") ? l.slice(0, -2) : l.slice(0, -1);
       [["αω", "εγώ"], ["ω", "εγώ"], ["ας", "εσύ"], ["αμε", "εμείς"], ["ουμε", "εμείς"], ["ατε", "εσείς"]].forEach(([e, p]) => add(st + e, p as Person));
     } else if (lemma.endsWith("ώ")) {
       const st = l.slice(0, -1);
@@ -110,9 +123,18 @@ function withPronounVariants(answer: string): string[] {
 
 const DOUBLETS: [RegExp, string][] = [
   [/(^| )μια(?= |$)/g, "$1μία"],
-  // Keeping ν before a consonant that does not need it (την Δευτέρα, δεν θέλω) is tolerated; dropping
+  [/(^| )καμιά(?= |$)/g, "$1καμία"],
+  [/(^| )τίποτε(?= |$)/g, "$1τίποτα"],
+  [/(^| )κι (?=[αεηιουωάέήίόύώ])/g, "$1και "],
+  [/(^| )είσαστε(?= |$)/g, "$1είστε"],
+  [/(^| )εάν(?= |$)/g, "$1αν"],
+  [/(^| )ακόμη(?= |$)/g, "$1ακόμα"],
+  [/ανοικτ/g, "ανοιχτ"],
+  [/πάρκινγκ/g, "πάρκιγκ"],
+  [/εταιρί/g, "εταιρεί"],
+  // Keeping ν before a consonant that does not need it (την Δευτέρα, δεν θέλω, μην μιλάτε) is tolerated; dropping
   // a ν that is required (δε καταλαβαίνω, τη Κύπρο) is not touched here and stays wrong.
-  [/(^| )(σ?τη|δε)ν (?=[βδζθλρσφχ]|γ(?!κ)|μ(?!π)|ν(?!τ))/g, "$1$2 "],
+  [/(^| )(σ?τη|δε|μη)ν (?=[βδζθλρσφχ]|γ(?!κ)|μ(?!π)|ν(?!τ))/g, "$1$2 "],
   [/καινούργι/g, "καινούρι"],
   [/αβγ/g, "αυγ"],
   [/εφτακόσι/g, "επτακόσι"],
@@ -132,7 +154,8 @@ function verbStemsB(): string[] {
     .flatMap((w) => w.el.split(" / "))
     .map((x) => x.trim())
     .filter((x) => /^[^\s,()]+άω$/.test(x))
-    .map((x) => x.slice(0, -2));
+    .map((x) => x.slice(0, -2))
+    .concat(A_TYPE.map((x) => x.slice(0, -1)));
   return bStems;
 }
 

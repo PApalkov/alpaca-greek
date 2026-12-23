@@ -13,6 +13,7 @@ export function AiReview({
   disabled,
   onSend,
   chat = false,
+  scoreMax = 20,
 }: {
   prompt: string;
   reviewKey: string;
@@ -23,6 +24,8 @@ export function AiReview({
   onSend?: () => void;
   /** A conversation (role-play) rather than a text to check. */
   chat?: boolean;
+  /** What the score in the reply is out of (lessons: 20, an exam paper: 25). */
+  scoreMax?: number;
 }) {
   const { reviews, saveReview } = useMistakes();
   const saved = reviews[reviewKey];
@@ -103,7 +106,7 @@ export function AiReview({
                 {saved.score !== undefined && (
                   <>
                     {" "}
-                    · оценка <strong>{saved.score} / 20</strong>
+                    · оценка <strong>{saved.score} / {scoreMax}</strong>
                   </>
                 )}
               </p>

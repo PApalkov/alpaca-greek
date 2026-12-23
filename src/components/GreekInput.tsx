@@ -2,17 +2,28 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { latinToGreek, withTonos } from "../lib/greek";
 import { isTouch, useKeypad } from "../lib/settings";
 
+/** ":" right after ι or υ puts the two dots on it (Μαΐου, προϊόν): there is no other way to type them here. */
+const DIALYTIKA: Record<string, string> = { ι: "ϊ", ί: "ΐ", υ: "ϋ", ύ: "ΰ" };
+
 const ROWS = [
   ["ς", "ε", "ρ", "τ", "υ", "θ", "ι", "ο", "π"],
   ["α", "σ", "δ", "φ", "γ", "η", "ξ", "κ", "λ"],
   ["ζ", "χ", "ψ", "ω", "β", "ν", "μ"],
 ];
 
+/** The second layer («123»): what dates, times, prices, addresses and letters need. */
+const SYMBOL_ROWS = [
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  ["-", "/", ":", "!", "(", ")", "€", "%", "+", "="],
+  ["'", "«", "»", "…", "@"],
+];
+
 /**
  * Text field for Greek answers. On a physical keyboard Latin keys type Greek (standard layout,
- * ";" then a vowel for the accent, ";" twice for the Greek question mark). «αβγ» adds the app's
+ * ";" then a vowel for the accent, ";" twice for the Greek question mark, ":" after ι or υ for ϊ, ΐ). «αβγ» adds the app's
  * on-screen Greek keypad on any device; on touch screens it replaces the system keyboard (for phones
- * without a Greek layout). The choice is remembered on the device.
+ * without a Greek layout). The choice is remembered on the device. The keypad has two layers: letters
+ * (⇧ makes the next letter a capital) and «123» with digits, punctuation and the two dots (¨).
  * `multiline`: a text area for writing tasks (Enter starts a new line, ⌘/Ctrl+Enter submits).
  */
 export function GreekInput({
@@ -23,6 +34,7 @@ export function GreekInput({
   autoFocus,
   multiline = false,
   placeholder = "Напиши по-гречески",
+  compact = false,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -31,6 +43,8 @@ export function GreekInput({
   autoFocus?: boolean;
   multiline?: boolean;
   placeholder?: string;
+  /** One of several fields on a page: no typing hints, and the keypad only while this field has the caret. */
+  compact?: boolean;
 }) {
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   // Ref + state: the ref is read by key handlers (fast typing can beat a re-render), the state drives the UI.
@@ -42,7 +56,10 @@ export function GreekInput({
   };
   const [touch] = useState(isTouch);
   const [keypad, setKeypad, keypadChosen] = useKeypad();
-  const pad = keypad;
+  const [focused, setFocused] = useState(false);
+  const pad = keypad && (!compact || focused);
+  const [symbols, setSymbols] = useState(false);
+  const [shift, setShift] = useState(false);
 
   useEffect(() => {
     if (autoFocus && !touch) ref.current?.focus();
@@ -59,7 +76,8 @@ export function GreekInput({
     const end = el?.selectionEnd ?? current.length;
     let before = current.slice(0, start);
     // A word ends: σ becomes final ς, as on a Greek keyboard.
-    if (/^[\s.,;!?·]/.test(text) && before.endsWith("σ")) before = before.slice(0, -1) + "ς";
+    // Not before an apostrophe: σ' αυτό keeps its σ.
+    if (/^[\s.,;:!?·)»…\-]/.test(text) && before.endsWith("σ")) before = before.slice(0, -1) + "ς";
     start = before.length;
     const next = before + text + current.slice(end);
     valueRef.current = next;
@@ -71,9 +89,33 @@ export function GreekInput({
     }
   };
 
+  /** Turns the ι or υ just before the caret into ϊ / ΐ / ϋ / ΰ. False if there is none there. */
+  const dialytika = () => {
+    const el = ref.current;
+    const current = valueRef.current;
+    const start = el?.selectionStart ?? current.length;
+    const end = el?.selectionEnd ?? current.length;
+    const to = start === end && start > 0 ? DIALYTIKA[current[start - 1]] : undefined;
+    if (!to) return false;
+    const next = current.slice(0, start - 1) + to + current.slice(start);
+    valueRef.current = next;
+    onChange(next);
+    if (el) {
+      el.value = next;
+      el.setSelectionRange(start, start);
+    }
+    return true;
+  };
+
   const typeLetter = (g: string) => {
     insert(accentRef.current ? withTonos(g) : g);
     setDeadAccent(false);
+  };
+
+  /** A key of the app keypad: ⇧ applies to this one letter only (a word never starts with ς). */
+  const padLetter = (k: string) => {
+    typeLetter(shift ? (k === "ς" ? "Σ" : k.toUpperCase()) : k);
+    setShift(false);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -92,6 +134,11 @@ export function GreekInput({
       } else setDeadAccent(true);
       return;
     }
+    if (e.key === ":") {
+      // After ι or υ: the two dots. Anywhere else it stays a colon.
+      if (dialytika()) e.preventDefault();
+      return;
+    }
     if (e.key === " " || e.key === "." || e.key === "," || e.key === "!") {
       e.preventDefault();
       insert(e.key);
@@ -108,15 +155,18 @@ export function GreekInput({
 
   const backspace = () => {
     const el = ref.current;
-    const start = el?.selectionStart ?? value.length;
-    const end = el?.selectionEnd ?? value.length;
-    if (start !== end) {
-      onChange(value.slice(0, start) + value.slice(end));
-      return;
+    const current = valueRef.current;
+    const start = el?.selectionStart ?? current.length;
+    const end = el?.selectionEnd ?? current.length;
+    if (start === 0 && end === 0) return;
+    const from = start !== end ? start : start - 1;
+    const next = current.slice(0, from) + current.slice(end);
+    valueRef.current = next;
+    onChange(next);
+    if (el) {
+      el.value = next;
+      el.setSelectionRange(from, from);
     }
-    if (start === 0) return;
-    onChange(value.slice(0, start - 1) + value.slice(start));
-    requestAnimationFrame(() => el?.setSelectionRange(start - 1, start - 1));
   };
 
   return (
@@ -145,7 +195,9 @@ export function GreekInput({
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={onKeyDown}
             disabled={disabled}
-            inputMode={pad && touch ? "none" : "text"}
+            inputMode={keypad && touch ? "none" : "text"}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             lang="el"
             autoCapitalize="off"
             autoCorrect="off"
@@ -165,36 +217,64 @@ export function GreekInput({
           αβγ
         </button>
       </div>
-      {touch && !keypadChosen && !disabled && <p className="hint-line">Нет греческой раскладки в телефоне? Нажми αβγ — откроется клавиатура приложения</p>}
-      {!touch && (
+      {touch && !keypadChosen && !disabled && !compact && <p className="hint-line">Нет греческой раскладки в телефоне? Нажми αβγ — откроется клавиатура приложения</p>}
+      {!touch && !compact && (
         <p className="hint-line">
-          Латинские клавиши печатают греческие буквы · <kbd>;</kbd> и гласная — ударение · <kbd>;</kbd><kbd>;</kbd> — знак вопроса · {multiline ? <><kbd>⌘</kbd><kbd>Enter</kbd> — готово</> : <><kbd>Enter</kbd> — проверить</>}
+          Латинские клавиши печатают греческие буквы · <kbd>;</kbd> и гласная — ударение · <kbd>;</kbd><kbd>;</kbd> — знак вопроса · <kbd>:</kbd> после ί — ΐ · {multiline ? <><kbd>⌘</kbd><kbd>Enter</kbd> — готово</> : <><kbd>Enter</kbd> — проверить</>}
         </p>
       )}
       {pad && !disabled && (
         // mousedown would move focus to the key: keep it in the field, so the caret stays and Enter still checks.
         <div className="keypad" role="group" aria-label="Греческая клавиатура" onMouseDown={(e) => e.preventDefault()}>
-          {ROWS.map((row, i) => (
-            <div key={i} className="keypad-row">
-              {i === 2 && (
-                <button type="button" className={`key wide ${deadAccent ? "on" : ""}`} onClick={() => setDeadAccent((d) => !d)} aria-label="Ударение">
-                  ΄
-                </button>
-              )}
-              {row.map((k) => (
-                <button key={k} type="button" className="key" onClick={() => typeLetter(k)}>
-                  {k}
-                </button>
+          {symbols
+            ? SYMBOL_ROWS.map((row, i) => (
+                <div key={`s${i}`} className="keypad-row">
+                  {row.map((k) => (
+                    <button key={k} type="button" className="key" onClick={() => insert(k)}>
+                      {k}
+                    </button>
+                  ))}
+                  {i === 2 && (
+                    <>
+                      <button type="button" className="key" onClick={dialytika} aria-label="Две точки над ι или υ: нажми после буквы" title="Две точки над ι или υ: нажми после буквы">
+                        ¨
+                      </button>
+                      <button type="button" className="key wide" onClick={backspace} aria-label="Стереть">
+                        ⌫
+                      </button>
+                    </>
+                  )}
+                </div>
+              ))
+            : ROWS.map((row, i) => (
+                <div key={i} className="keypad-row">
+                  {i === 2 && (
+                    <button type="button" className={`key wide ${shift ? "on" : ""}`} onClick={() => setShift((v) => !v)} aria-label="Заглавная буква" aria-pressed={shift}>
+                      ⇧
+                    </button>
+                  )}
+                  {row.map((k) => (
+                    <button key={k} type="button" className="key" onClick={() => padLetter(k)}>
+                      {shift ? (k === "ς" ? "Σ" : k.toUpperCase()) : k}
+                    </button>
+                  ))}
+                  {i === 1 && (
+                    <button type="button" className={`key ${deadAccent ? "on" : ""}`} onClick={() => setDeadAccent((d) => !d)} aria-label="Ударение" aria-pressed={deadAccent}>
+                      ΄
+                    </button>
+                  )}
+                  {i === 2 && (
+                    <button type="button" className="key wide" onClick={backspace} aria-label="Стереть">
+                      ⌫
+                    </button>
+                  )}
+                </div>
               ))}
-              {i === 2 && (
-                <button type="button" className="key wide" onClick={backspace} aria-label="Стереть">
-                  ⌫
-                </button>
-              )}
-            </div>
-          ))}
           <div className="keypad-row">
-            {[".", ",", ";"].map((k) => (
+            <button type="button" className="key wide layer" onClick={() => setSymbols((v) => !v)} aria-label={symbols ? "Буквы" : "Цифры и знаки"}>
+              {symbols ? "αβγ" : "123"}
+            </button>
+            {[",", ".", ";"].map((k) => (
               <button key={k} type="button" className="key" onClick={() => insert(k)}>
                 {k}
               </button>

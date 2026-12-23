@@ -177,13 +177,14 @@ const IRREGULAR = {
   "πάω": ["πασ", "παει", "παμε", "πατε", "πανε"],
   "λέω": ["λεσ", "λεει", "λεμε", "λετε", "λενε"],
   "τρώω": ["τρωσ", "τρωει", "τρωμε", "τρωτε", "τρωνε"],
+  "ζω": ["ζεισ", "ζει", "ζουμε", "ζειτε", "ζουν", "ζουνε"],
 };
 /**
  * People and places of the course that are not deck words. A capitalised word in mid-sentence is
  * checked like any other word unless it is here; add new characters and places as they appear.
  */
 const NAMES = new Set(
-  "Πάβελ Άννα Νίκος Μαρία Ελένη Κάτια Γιώργος Αντρέας Σοφία Λένα Κώστας Ρένα Θεσσαλονίκη Μακένζι Νάπα Δασκάλα Σερβιτόρος Πωλήτρια Λάρνακα Λεμεσός Λευκωσία Αθήνα Μόσχα Φοινικούδες Θάλασσα Ερμού Γιάννης Μιχάλης Αρτέμιδος Ζήνωνος Κιτιέως Αγίου Λαζάρου Τρόοδος Άλφα Ελευθερίας Σταύρος Ίρα"
+  "Πάβελ Άννα Νίκος Μαρία Ελένη Κάτια Γιώργος Αντρέας Σοφία Λένα Κώστας Ρένα Θεσσαλονίκη Μακένζι Νάπα Δασκάλα Σερβιτόρος Πωλήτρια Λάρνακα Λεμεσός Λευκωσία Αθήνα Μόσχα Φοινικούδες Θάλασσα Ερμού Γιάννης Μιχάλης Αρτέμιδος Ζήνωνος Κιτιέως Αγίου Λαζάρου Τρόοδος Άλφα Ελευθερίας Σταύρος Ίρα Δέσποινα Γεωργίου Σοκόλοβα Ανδρούλα Αλυκή Πάφος"
     .split(" ")
     .map(stem),
 );
@@ -252,10 +253,75 @@ for (const epoch of EPOCHS) {
   }
 }
 
+// ---------- mock exams (src/program/examA1.ts): the shape of the official paper ----------
+const { EXAMS } = await server.ssrLoadModule("/src/program/examA1.ts");
+const { PART_POINTS, taskScore } = await server.ssrLoadModule("/src/program/exam.ts");
+// Answers per task on the official A1/A2 papers, without the example.
+const ANSWERS = [7, 6, 4, 4];
+let examItems = 0;
+for (const exam of EXAMS) {
+  if (!CURRICULUM.some((p) => p.id === exam.after)) err(`exam ${exam.id}`, `"after" is not an epoch: ${exam.after}`);
+  for (const part of ["reading", "listening"]) {
+    const tasks = exam[part].tasks;
+    const at = `exam ${exam.id} ${part}`;
+    if (tasks.length !== 4) err(at, `${tasks.length} tasks, the paper has 4`);
+    const points = tasks.reduce((n, t) => n + t.points, 0);
+    if (points !== PART_POINTS) err(at, `tasks add up to ${points} points, not ${PART_POINTS}`);
+    tasks.forEach((task, ti) => {
+      const where = `${at} task ${ti + 1}`;
+      greekOnly(where, task.instruction.replace(/Internet/g, ""));
+      if (!task.instructionRu?.trim()) err(where, "no Russian instruction");
+      if (part === "reading" && !task.text && !task.pool) err(where, "a reading task needs a text or a pool");
+      if (part === "listening" && !task.audio?.length) err(where, "a listening task needs audio lines");
+      for (const l of [...(task.text?.lines ?? []), ...(task.audio ?? [])]) {
+        greekOnly(where, l.el);
+        if (!l.ru?.trim()) err(where, `no translation: "${l.el}"`);
+      }
+      const kinds = new Set(task.items.map((it) => it.kind));
+      if (kinds.size !== 1) err(where, `mixed item kinds: ${[...kinds].join(", ")}`);
+      const kind = task.items[0].kind;
+      const answers = kind === "tick" ? task.items.filter((it) => it.answer).length : task.items.length;
+      if (answers !== ANSWERS[ti] && !(ti === 1 && answers === 6) && !(ti === 3 && answers === 6)) err(where, `${answers} answers; the paper has ${ANSWERS[ti]}`);
+      if (kind === "tick" && task.items.length - answers !== 2) err(where, "a tick list has exactly two wrong options");
+      task.items.forEach((it, ii) => {
+        examItems++;
+        const w = `${where} item ${ii + 1}`;
+        greekOnly(w, it.text.replace(/___/g, ""));
+        if (it.kind === "choice") {
+          if (it.options.length !== 3) err(w, "a choice has three options (α, β, γ)");
+          if (!(it.answer >= 0 && it.answer < it.options.length)) err(w, "answer index out of range");
+          if (new Set(it.options).size !== it.options.length) err(w, "repeated option");
+        }
+        if (it.kind === "match" && !task.pool?.includes(it.answer)) err(w, `answer is not in the pool: ${it.answer}`);
+        if (it.kind === "note" && (it.text.match(/___/g) ?? []).length !== 1) err(w, "a note needs exactly one ___");
+      });
+      if (kind === "match") {
+        const used = task.items.map((it) => it.answer);
+        if (new Set(used).size !== used.length) err(where, "two items share an answer");
+        if (!task.pool.includes(task.example.answer)) err(where, "the example's answer is not in the pool");
+        if (task.pool.length !== used.length + 3) err(where, `pool has ${task.pool.length} entries; expected the answers, the example and two extra`);
+        if (new Set(task.pool).size !== task.pool.length) err(where, "repeated pool entry");
+      }
+      // The key must earn full marks, and an empty sheet none.
+      const key = task.items.map((it) => it.answer);
+      if (Math.abs(taskScore(task, key) - task.points) > 1e-9) err(where, "the key does not earn full marks");
+      if (taskScore(task, task.items.map(() => null)) !== 0) err(where, "an empty sheet earns points");
+    });
+  }
+  const w = exam.writing.tasks;
+  if (w.length !== 2) err(`exam ${exam.id} writing`, "the paper has two parts");
+  if (w.reduce((n, t) => n + t.points, 0) !== PART_POINTS) err(`exam ${exam.id} writing`, `parts do not add up to ${PART_POINTS} points`);
+  w.forEach((t, i) => {
+    const words = t.model.join(" ").split(/\s+/).filter((x) => GREEK.test(x)).length - t.opening.split(/\s+/).filter((x) => GREEK.test(x)).length;
+    if (words < t.words[0] || words > t.words[1]) warn(`exam ${exam.id} writing part ${i + 1}`, `the model adds ${words} words to the opening; the range is ${t.words[0]}-${t.words[1]}`);
+    if (!t.model.join("\n").startsWith(t.opening.split("\n")[0])) err(`exam ${exam.id} writing part ${i + 1}`, "the model does not start with the opening");
+  });
+}
+
 await server.close();
 
 const count = EPOCHS.reduce((n, e) => n + e.lessons.length, 0);
-console.log(`${EPOCHS.length} epoch(s), ${count} lessons, ${LESSON_ITEMS.size} exercises`);
+console.log(`${EPOCHS.length} epoch(s), ${count} lessons, ${LESSON_ITEMS.size} exercises; ${EXAMS.length} mock exam(s), ${examItems} marked answers`);
 for (const w of warnings) console.log("  warning", w);
 for (const e of errors) console.log("  ERROR  ", e);
 console.log(errors.length ? `\n${errors.length} error(s)` : "\nOK");

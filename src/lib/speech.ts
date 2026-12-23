@@ -41,3 +41,28 @@ export function speakAll(lines: string[], onLine?: (i: number) => void) {
 export function stopSpeaking() {
   if (canSpeak) speechSynthesis.cancel();
 }
+
+/**
+ * Reads a listening text once, start to end, with no way to pause (exam conditions). `onEnd(ok)`:
+ * false when the browser could not read it, so the attempt should not count.
+ */
+export function speakThrough(lines: string[], onEnd: (ok: boolean) => void) {
+  if (!canSpeak || lines.length === 0) return onEnd(false);
+  speechSynthesis.cancel();
+  const v = greekVoice();
+  let finished = false;
+  const finish = (ok: boolean) => {
+    if (finished) return;
+    finished = true;
+    onEnd(ok);
+  };
+  lines.forEach((text, i) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "el-GR";
+    u.rate = 0.9;
+    if (v) u.voice = v;
+    u.onerror = () => finish(false);
+    if (i === lines.length - 1) u.onend = () => finish(true);
+    speechSynthesis.speak(u);
+  });
+}

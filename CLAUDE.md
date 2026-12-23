@@ -54,7 +54,8 @@ npm run render:icons       # favicon + app icons from AlpacaBadge (needs Chrome)
 ## Open items
 
 - **Epoch 3 facts to confirm with the owner:** bus 425 fare (texts say 1,50 €; web sources say 2,40–2,70 € cash), frequency (texts: every half hour) and ride time (20 minutes). In e3 l06, l15, l19, l20.
-- **Vocabulary debt for epoch 4:** listed in `docs/LESSON_PROMPT.md` «Vocabulary discipline».
+- **Vocabulary debt for epoch 5:** listed at the end of `docs/LESSON_PROMPT.md` (`αρχίζω`, `τα χρήματα`, `όμορφος`) and in «Vocabulary discipline».
+- **Mock exams:** A1 is written (`src/program/examA1.ts`, `#/exam/a1`). Planned: a second A1 paper after epoch 6 and an A2 paper after epoch 8. A validator check for a sentence repeated inside one practice step is not written.
 - **Dictation with numbers:** `listen` answers spell numbers as words, so digits are marked wrong. Accepting digits belongs in `checkAnswer`; not done.
 - **Validator gap:** an adjective taught nowhere can pass as typed (`μεσαίο` in e3-l16 did); `stem()` is too generous.
 - **Offered but not done:**

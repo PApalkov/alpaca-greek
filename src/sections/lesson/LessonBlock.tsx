@@ -182,7 +182,8 @@ export function GrammarStep({ frame, step, onDone }: { frame: Frame; step: Extra
 }
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("el").replace(/ς/g, "σ");
-const hintMet = (h: WriteHint, text: string) => !!h.check?.some((c) => plain(text).includes(plain(c)));
+/** A check that starts with a space matches only at the start of a word (" αν " is not ticked by όταν). */
+const hintMet = (h: WriteHint, text: string) => !!h.check?.some((c) => (" " + plain(text).replace(/\s+/g, " ") + " ").includes(plain(c)));
 
 /** Free writing about yourself: a checklist that ticks itself, then a model text to compare with. */
 export function WriteStep({

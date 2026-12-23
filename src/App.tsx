@@ -8,6 +8,7 @@ import { loadEpochs } from "./program";
 import { allLoaded, neededEpochs, useContent } from "./program/useContent";
 import { href, useRoute } from "./lib/router";
 import { CoursePage } from "./sections/CoursePage";
+import { ExamRoute } from "./sections/exam/ExamPage";
 import { MistakesPage, MistakesPractice } from "./sections/MistakesPage";
 import { WritePage } from "./sections/WritePage";
 import { Home } from "./sections/Home";
@@ -38,6 +39,8 @@ function page(route: string[]): ReactNode {
       return <LessonPlayer key={a} id={a} />;
     case "course":
       return <CoursePage />;
+    case "exam":
+      return <ExamRoute key={`${a}/${b}`} id={a} part={b} />;
     case "write":
       return <WritePage />;
     case "mistakes":
@@ -54,7 +57,7 @@ function page(route: string[]): ReactNode {
 
 /** Practice screens take the whole viewport: no navigation, nothing to distract. */
 const isFocus = (r: string[]) =>
-  r[0] === "lesson" || r[0] === "practice" || (r[0] === "mistakes" && r[1] === "practice") || (r[0] === "words" && (r[1] === "review" || r[1] === "learn")) || r[2] === "drill";
+  r[0] === "lesson" || (r[0] === "exam" && !!r[2]) || r[0] === "practice" || (r[0] === "mistakes" && r[1] === "practice") || (r[0] === "words" && (r[1] === "review" || r[1] === "learn")) || r[2] === "drill";
 
 export function App() {
   const route = useRoute();
@@ -67,7 +70,7 @@ export function App() {
   useEffect(() => {
     if (neededKey) void loadEpochs(neededKey.split(","));
   }, [neededKey]);
-  const section = route[0] === "progress" ? "stats" : route[0] === "write" || route[0] === "mistakes" ? "course" : route[0] ?? "";
+  const section = route[0] === "progress" ? "stats" : route[0] === "write" || route[0] === "mistakes" || route[0] === "exam" ? "course" : route[0] ?? "";
 
   if (!ready || !allLoaded(needed))
     return (

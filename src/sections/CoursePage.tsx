@@ -3,6 +3,7 @@ import { PageHeader } from "../components/ui";
 import { useMistakes } from "../lib/mistakes";
 import { href } from "../lib/router";
 import { CURRICULUM } from "../program";
+import { EXAMS } from "../program/examA1";
 import { useAllEpochs } from "../program/useContent";
 import type { LessonType } from "../program/types";
 import { useCourse } from "./lesson/useLesson";
@@ -37,6 +38,7 @@ export function CoursePage() {
         const done = epoch ? epoch.lessons.filter((l) => course.done[l.id]).length : 0;
         // A partly written epoch: written lessons, then the rest of the plan.
         const planned = epoch ? plan.lessons.slice(epoch.lessons.length) : plan.lessons;
+        const exams = epoch ? EXAMS.filter((x) => x.after === plan.id) : [];
         return (
           <section key={plan.id} className={`epoch ${epoch ? "" : "planned"}`}>
             <header className="epoch-head">
@@ -89,6 +91,18 @@ export function CoursePage() {
                       </div>
                     </li>
                   ))}
+              {exams.map((x) => (
+                <li key={x.id}>
+                  <a className="epoch-lesson" href={href("exam", x.id)}>
+                    <span className="task-mark">★</span>
+                    <span className="task-text">
+                      <strong className="el">{x.title}</strong>
+                      <span className="muted small">{x.titleRu}: полный вариант на время, четыре части по 25 баллов</span>
+                    </span>
+                    <span className="type-badge test">экзамен</span>
+                  </a>
+                </li>
+              ))}
             </ol>
           </section>
         );

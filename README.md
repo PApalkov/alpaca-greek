@@ -37,6 +37,10 @@ Checks: `npm run typecheck`, `npm run validate:program` (course content), `npm r
   Each topic has a cheat sheet and 10-item drills, and the same Leitner boxes decide what comes back. Answers are typed; «Показать варианты» is a hint, and a hinted answer is not counted as known. Typing is strict about stress: «Почти: ударение» counts as a mistake. Wrong options are the mistakes the homework warns about: wrong article, wrong case, a stress that did not move (`τους άνθρωπους`), and `τη/την`. **Практика** mixes due and weak items from every topic. A wrong answer comes back once at the end of the round.
 - **Статистика** — answers over 28 days, accuracy per topic, card direction, and JSON backup and restore.
 
+## Mock exam
+
+«Пробный экзамен A1» (`#/exam/a1`, linked from the course map after section 4) is a full-length paper in the format of the official Ελληνομάθεια sample: reading (30 minutes), listening (25, each text read twice by the device voice), writing (40) and speaking (10–12), 25 points each, 15 to pass a paper and all four to pass the exam. Instructions are in Greek only; translations, transcripts and the key open after a paper is handed in. Reading and listening are marked by the app, writing and speaking by an AI with an examiner's prompt. Content: `src/program/examA1.ts`; types and marking: `src/program/exam.ts`; screens: `src/sections/exam/ExamPage.tsx`; results are kept in meta under `exam`.
+
 ## Writing the next epochs
 
 Epochs 1–2 (A1.1, A1.2) are written and reviewed (`src/program/epoch1.ts`, `epoch2.ts`); epochs 3–8 are planned in `curriculum.ts`. Ask Claude Code «generate epoch 3»: the project skill [`.claude/skills/epoch`](.claude/skills/epoch/SKILL.md) runs the whole pipeline. It generates with a background agent following [`docs/LESSON_PROMPT.md`](docs/LESSON_PROMPT.md) (lesson types, task sizes, exam-format tests, language rules, character facts, checklist). Then it validates, runs an independent review by a Greek-teacher agent (`docs/reviews/`) and applies verified fixes. The checks:
@@ -50,7 +54,7 @@ Lesson, step and exercise positions are progress keys: once an epoch is in use, 
 
 ## Typing Greek
 
-You don't need a Greek keyboard. In answer fields, Latin keys type Greek letters using the standard Greek layout (a→α, h→η, u→θ, c→ψ, v→ω, j→ξ). Press `;` and then a vowel to add stress, or `;` twice for the Greek question mark. Final σ becomes ς automatically. Touch screens use the phone's own keyboard. The αβγ button (or the setting in Статистика) adds the app's on-screen Greek keypad on any device, and the device remembers the choice. On a laptop it sits under the field next to physical typing; on a phone it replaces the system keyboard, for phones without a Greek layout. Practice shortcuts: `1`–`4` choose an option, `Enter` checks and moves on, and `Space` reveals a word card.
+You don't need a Greek keyboard. In answer fields, Latin keys type Greek letters using the standard Greek layout (a→α, h→η, u→θ, c→ψ, v→ω, j→ξ). Press `;` and then a vowel to add stress, or `;` twice for the Greek question mark. `:` after ι or υ adds the two dots (ΐ, ϋ). Final σ becomes ς automatically. Touch screens use the phone's own keyboard. The αβγ button (or the setting in Статистика) adds the app's on-screen Greek keypad on any device, and the device remembers the choice. The keypad has a second layer («123»: digits, punctuation, apostrophe, the two dots) and a ⇧ key for one capital letter. On a laptop it sits under the field next to physical typing; on a phone it replaces the system keyboard, for phones without a Greek layout. Practice shortcuts: `1`–`4` choose an option, `Enter` checks and moves on, and `Space` reveals a word card.
 
 ## Code map
 

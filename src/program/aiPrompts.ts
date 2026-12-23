@@ -9,11 +9,13 @@
 const LEARNER =
   "The learner is a Russian-speaking adult living in Larnaca, Cyprus, learning Standard Modern Greek (not Cypriot dialect) on a course to level A2, preparing for the Ελληνομάθεια exam (Centre for the Greek Language).";
 
-const JSON_TAIL = `At the very end, add this block exactly (a program reads it):
+const jsonTail = (max: number) => `At the very end, add this block exactly (a program reads it):
 \`\`\`json
-{"score": <total 0-20>, "errors": [{"wrong": "<short fragment with the mistake, 1-6 words, as the learner wrote it>", "right": "<corrected fragment>", "rule": "<the rule in Russian, one sentence>"}]}
+{"score": <total 0-${max}>, "errors": [{"wrong": "<short fragment with the mistake, 1-6 words, as the learner wrote it>", "right": "<corrected fragment>", "rule": "<the rule in Russian, one sentence>"}]}
 \`\`\`
 Up to 10 most important mistakes in "errors"; leave out purely stylistic ones.`;
+
+const JSON_TAIL = jsonTail(20);
 
 /** At A1 the course teaches only θα + present; a reviewer must not mark it as wrong. */
 const tenseNote = (level: string) =>
@@ -63,6 +65,67 @@ Rules:
 ${JSON_TAIL}
 
 Start with the first line of your role.`;
+}
+
+/** The writing paper of a mock exam: both texts in one review, marked out of the paper's points. */
+export function examWritingPrompt(p: { level: string; tasks: { task: string; points: number; words: [number, number]; opening: string; text: string }[] }) {
+  const total = p.tasks.reduce((s, t) => s + t.points, 0);
+  return `You are an Ελληνομάθεια examiner (Centre for the Greek Language) marking the writing paper (Παραγωγή γραπτού λόγου) of a mock exam, level ${p.level}. ${LEARNER}
+Mark as the real paper is marked: strictly but at ${p.level}, where short simple sentences in the present are a full answer. Do not take points off for avoiding past tenses or the simple future. θα + present for a single future event (θα πηγαίνω αύριο) is a mistake on the real exam: list it among the mistakes, but count it as one minor recurring mistake, not once per sentence.
+
+${p.tasks
+  .map(
+    (t, i) => `Part ${i + 1} (${t.points} points, about ${t.words[0]}-${t.words[1]} words). Task as printed on the paper:
+${t.task}
+The paper already gives this beginning (not the candidate's work): "${t.opening.replace(/\n/g, " / ")}"
+Candidate's text:
+"""
+${t.text.trim() || "(nothing written)"}
+"""`,
+  )
+  .join("\n\n")}
+
+Answer in Russian, in this order:
+1. For each part: the corrected text (monotonic accents), every correction in bold.
+2. Mistakes as a table "было → стало → правило": grammar first (cases, articles, endings, stress), then vocabulary and spelling.
+3. Marks for each part by the exam's criteria (task completion and length, coherence, vocabulary, grammar, spelling): ${p.tasks.map((t, i) => `part ${i + 1} out of ${t.points}`).join(", ")}; then the total out of ${total}. A part that is empty, off the task or under half the length gets 0 for task completion and at most a third of that part's points. A text that only repeats the printed beginning earns nothing. A full mark means a native teacher would correct almost nothing; a typical passing ${p.level} text gets about 60-70 % of the points. Give whole or half points only. The pass mark of the paper is 60 %: say plainly whether this would pass.
+4. Three things to practise before the real exam, with examples from these texts.
+
+${jsonTail(total)}`;
+}
+
+/** The speaking paper of a mock exam: the AI is the examiner and, in the role-play, the second candidate. */
+export function examSpeakingPrompt(p: {
+  level: string;
+  minutes: number;
+  part1: string[];
+  part2: string[];
+  photoQuestions: string[];
+  roleTitle: string;
+  learnerCard: string;
+  partnerCard: string;
+}) {
+  return `Let's run the speaking paper (Παραγωγή προφορικού λόγου) of a mock Ελληνομάθεια exam, level ${p.level}. ${LEARNER}
+You are the examiner. Speak only Greek, politely and in the plural (εσείς), in short simple ${p.level} sentences. One question at a time, then wait for my answer. Do not correct or help me during the exam; if I am stuck, repeat the question once in simpler words and move on. The whole exam takes about ${p.minutes} minutes.
+
+Part 1, warm-up. Ask me these questions, one by one:
+${p.part1.map((q) => `- ${q}`).join("\n")}
+
+Part 2. First ask me two of these questions:
+${p.part2.map((q) => `- ${q}`).join("\n")}
+Then say that I have a photograph in front of me and ask me to describe it (I will describe a photo of my own; you cannot see it). Help only with these questions if I stop:
+${p.photoQuestions.map((q) => `- ${q}`).join("\n")}
+
+Part 3, role-play "${p.roleTitle}". On the real exam the second candidate plays the other role; here you do, speaking informally (εσύ) as a friend. Say in Greek that the role-play begins and let me start.
+My card: ${p.learnerCard}
+Your card: ${p.partnerCard}
+Keep the role-play to 6-8 exchanges. Answer in one short sentence, defend your own wish once or twice, then give in. Do not propose the place or the time yourself: ask me, so that I have to say them.
+
+Then say "Τέλος της εξέτασης", step out of the role and give your review in Russian, in writing: my mistakes as "было → стало → правило"; marks by the exam's criteria (task completion, fluency and interaction, vocabulary, grammar, pronunciation), 0-5 each, total out of 25. If you received my answers as text and did not hear my voice, do not guess pronunciation: mark the other four criteria, 0-5 each, and multiply the sum by 1.25; say that pronunciation was not assessed. One-word answers where a sentence was expected, Russian or English words, and questions I could not answer lower task completion and fluency: an average ${p.level} candidate gets 3, not 5. Say whether this would pass (the pass mark is 15) and name three things to practise. Do not take points off for avoiding past tenses or the simple future; θα + present for a single future event is a mistake on the real exam: list it, but count it as one minor recurring mistake.
+
+${jsonTail(25)}
+
+Start now with the first question of part 1.`;
 }
 
 export function freePrompt(p: { level: string; topic: string; text: string }) {
