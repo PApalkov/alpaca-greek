@@ -5,7 +5,7 @@ import { addDays, today } from "../lib/dates";
 import { BOX_INTERVAL_DAYS } from "../lib/leitner";
 import { useProgress } from "../lib/progress";
 import { useKeypad, usePracticeSettings, type RepeatMistakes } from "../lib/settings";
-import { href } from "../lib/router";
+import { href, useRoute } from "../lib/router";
 import { store } from "../storage";
 import { topicStats } from "./grammar/topicStats";
 import { wordCounts } from "./words/wordStats";
@@ -29,6 +29,8 @@ export function ProgressPage() {
   const { items, activity, meta, setMeta, reload } = useProgress();
   const practice = usePracticeSettings();
   const [keypad, setKeypad] = useKeypad();
+  // #/stats shows the numbers, #/stats/settings the switches: they used to share one long page.
+  const settings = useRoute()[1] === "settings";
   const counts = wordCounts(items);
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState("");
@@ -69,41 +71,23 @@ export function ProgressPage() {
 
   return (
     <>
-      <PageHeader title="Статистика и настройки" subtitle="Что уже закрепилось, где больше всего ошибок, и как устроена практика" />
-
-      <section className="panel">
-        <h2 className="panel-title">Практика</h2>
-        <div className="settings">
-          <label className="setting">
-            <span>
-              <strong>Вторая попытка</strong>
-              <span className="muted small">После ошибки в написанном ответе подсветить неверные буквы и дать исправить. Ответ со второй попытки засчитывается, но слово вернётся раньше</span>
-            </span>
-            <input type="checkbox" className="switch" checked={practice.secondChance} onChange={(e) => practice.update({ secondChance: e.target.checked })} />
-          </label>
-          <div className="setting">
-            <span>
-              <strong>Повторять ошибки в конце раунда</strong>
-              <span className="muted small">Слова и задания с ошибкой — в любом случае вернутся в следующих занятиях</span>
-            </span>
-            <div className="segmented">
-              {REPEAT.map(([k, label]) => (
-                <button key={k} className={practice.repeatMistakes === k ? "active" : ""} onClick={() => practice.update({ repeatMistakes: k })}>
-                  {label}
-                </button>
-              ))}
-            </div>
+      <PageHeader
+        title="Прогресс"
+        subtitle={settings ? "Как устроена практика, карточки слов и резервная копия" : "Что уже закрепилось и где больше всего ошибок"}
+        actions={
+          <div className="segmented" role="tablist">
+            <a role="tab" aria-selected={!settings} className={settings ? "" : "active"} href={href("stats")}>
+              Статистика
+            </a>
+            <a role="tab" aria-selected={settings} className={settings ? "active" : ""} href={href("stats", "settings")}>
+              Настройки
+            </a>
           </div>
-          <label className="setting">
-            <span>
-              <strong>Греческая клавиатура приложения</strong>
-              <span className="muted small">Экранные греческие клавиши с ударением под полем ответа. На телефоне заменяют системную клавиатуру — удобно, если в нём нет греческой раскладки. Настройка этого устройства</span>
-            </span>
-            <input type="checkbox" className="switch" checked={keypad} onChange={(e) => setKeypad(e.target.checked)} />
-          </label>
-        </div>
-      </section>
+        }
+      />
 
+      {!settings && (
+        <>
       <div className="stats-grid">
         <Stat label="Ответов всего" value={total} />
         <Stat label="Точность" value={pct(total ? right / total : null)} />
@@ -142,9 +126,9 @@ export function ProgressPage() {
               <tr>
                 <th>Тема</th>
                 <th className="num">Пройдено</th>
-                <th className="num">Уверенно</th>
+                <th className="num wide-only">Уверенно</th>
                 <th className="num">Точность</th>
-                <th className="num">К повтору</th>
+                <th className="num wide-only">К повтору</th>
               </tr>
             </thead>
             <tbody>
@@ -160,9 +144,9 @@ export function ProgressPage() {
                       {s.seen}/{s.total}
                       <ProgressBar value={s.seen} max={s.total} />
                     </td>
-                    <td className="num">{s.solid}</td>
+                    <td className="num wide-only">{s.solid}</td>
                     <td className={`num ${s.accuracy !== null && s.accuracy < 0.7 ? "bad-text" : ""}`}>{pct(s.accuracy)}</td>
-                    <td className="num">{s.due}</td>
+                    <td className="num wide-only">{s.due}</td>
                   </tr>
                 );
               })}
@@ -180,6 +164,43 @@ export function ProgressPage() {
               <span className="muted tiny">{i === 5 ? "выучено" : `отд. ${i + 1} · раз в ${BOX_INTERVAL_DAYS[i + 1]} дн.`}</span>
             </div>
           ))}
+        </div>
+      </section>
+        </>
+      )}
+
+      {settings && (
+        <>
+      <section className="panel">
+        <h2 className="panel-title">Практика</h2>
+        <div className="settings">
+          <label className="setting">
+            <span>
+              <strong>Вторая попытка</strong>
+              <span className="muted small">После ошибки в написанном ответе подсветить неверные буквы и дать исправить. Ответ со второй попытки засчитывается, но слово вернётся раньше</span>
+            </span>
+            <input type="checkbox" className="switch" checked={practice.secondChance} onChange={(e) => practice.update({ secondChance: e.target.checked })} />
+          </label>
+          <div className="setting">
+            <span>
+              <strong>Повторять ошибки в конце раунда</strong>
+              <span className="muted small">Слова и задания с ошибкой — в любом случае вернутся в следующих занятиях</span>
+            </span>
+            <div className="segmented">
+              {REPEAT.map(([k, label]) => (
+                <button key={k} className={practice.repeatMistakes === k ? "active" : ""} onClick={() => practice.update({ repeatMistakes: k })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="setting">
+            <span>
+              <strong>Греческая клавиатура приложения</strong>
+              <span className="muted small">Экранные греческие клавиши с ударением под полем ответа. На телефоне заменяют системную клавиатуру — удобно, если в нём нет греческой раскладки. Настройка этого устройства</span>
+            </span>
+            <input type="checkbox" className="switch" checked={keypad} onChange={(e) => setKeypad(e.target.checked)} />
+          </label>
         </div>
       </section>
 
@@ -211,12 +232,14 @@ export function ProgressPage() {
         </section>
       </div>
 
-      <section className="panel subtle">
+      <section className="panel soft">
         <h2 className="panel-title">Установить как приложение</h2>
         <p className="muted small">
           iPhone: Safari → «Поделиться» → «На экран Домой». Mac: Safari → «Файл» → «Добавить в Dock». Установленное приложение работает без интернета, а iOS не стирает его данные
         </p>
       </section>
+        </>
+      )}
     </>
   );
 }

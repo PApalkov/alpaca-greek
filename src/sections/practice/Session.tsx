@@ -149,7 +149,7 @@ export function FocusTop({ exitHref, value, max, label, title }: { exitHref: str
         {title && <span className="focus-title">{title}</span>}
         <ProgressBar value={value} max={max} />
       </div>
-      <span className="muted small tabular">{label}</span>
+      {label && <span className="muted small tabular">{label}</span>}
       <StepMenu />
     </header>
   );

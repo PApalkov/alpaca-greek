@@ -17,8 +17,8 @@ export default defineConfig({
         short_name: "Alpaca Greek",
         description: "Учим греческий: слова, падежи, прогресс",
         lang: "ru",
-        theme_color: "#FBF5EA",
-        background_color: "#FBF5EA",
+        theme_color: "#f8f5ee",
+        background_color: "#f8f5ee",
         display: "standalone",
         start_url: ".",
         icons: [

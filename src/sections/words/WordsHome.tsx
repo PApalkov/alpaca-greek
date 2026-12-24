@@ -26,6 +26,14 @@ export function WordsHome() {
     .map((d) => ({ ...d, status: dayStatus(d.words, items) }))
     .filter((d) => filter === "all" || d.status === filter);
 
+  // One row per topic, its plan days as numbered chips: 200 days fit on two screens.
+  const groups: { topic: string; days: typeof shown }[] = [];
+  for (const d of shown) {
+    const g = groups.find((x) => x.topic === d.topic);
+    if (g) g.days.push(d);
+    else groups.push({ topic: d.topic, days: [d] });
+  }
+
   return (
     <>
       <PageHeader
@@ -58,23 +66,37 @@ export function WordsHome() {
             ))}
           </div>
         </div>
-        <div className="day-grid">
-          {shown.map((d) => {
-            const started = d.words.filter((w) => items.has(wordKey(w))).length;
-            const learned = d.words.filter((w) => (items.get(wordKey(w))?.box ?? 0) >= LEARNED_BOX).length;
+        <div className="topic-list">
+          {groups.map((g) => {
+            const all = g.days.flatMap((d) => d.words);
+            const started = all.filter((w) => items.has(wordKey(w))).length;
+            const learned = all.filter((w) => (items.get(wordKey(w))?.box ?? 0) >= LEARNED_BOX).length;
             return (
-              <a key={d.day} className={`day-card ${d.status} ${next?.day === d.day ? "active" : ""}`} href={href("words", "day", d.day)}>
-                <span className="day-num tabular">{d.day}</span>
-                <span className="day-topic">{d.topic}</span>
-                <span className="muted tiny">
-                  {d.words.length} {plural(d.words.length, "слово", "слова", "слов")}
-                </span>
-                <ProgressBar value={learned + (started - learned) / 3} max={d.words.length} tone="good" />
-              </a>
+              <div key={g.topic} className="day-group">
+                <div className="day-group-head">
+                  <strong className="day-group-title">{g.topic}</strong>
+                  <span className="muted small tabular">
+                    выучено {learned} из {all.length}
+                  </span>
+                </div>
+                <ProgressBar value={learned + (started - learned) / 3} max={all.length} tone="good" />
+                <div className="day-chips">
+                  {g.days.map((d) => (
+                    <a
+                      key={d.day}
+                      className={`day-chip tabular ${d.status} ${next?.day === d.day ? "active" : ""}`}
+                      href={href("words", "day", d.day)}
+                      aria-label={`День ${d.day}, ${d.words.length} ${plural(d.words.length, "слово", "слова", "слов")}`}
+                    >
+                      {d.day}
+                    </a>
+                  ))}
+                </div>
+              </div>
             );
           })}
-          {shown.length === 0 && <p className="muted">Здесь пока пусто</p>}
         </div>
+        {shown.length === 0 && <p className="muted">Здесь пока пусто</p>}
       </section>
     </>
   );

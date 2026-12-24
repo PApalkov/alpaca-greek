@@ -86,7 +86,7 @@ export function App() {
     { id: "course", label: "Курс", icon: <PracticeIcon size={20} /> },
     { id: "words", label: "Слова", icon: <CardsIcon size={20} /> },
     { id: "grammar", label: "Грамматика", icon: <BookIcon size={20} /> },
-    { id: "stats", label: "Статистика", icon: <ChartIcon size={20} /> },
+    { id: "stats", label: "Прогресс", icon: <ChartIcon size={20} /> },
   ];
 
   return (

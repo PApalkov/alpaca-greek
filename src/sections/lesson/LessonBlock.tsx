@@ -33,7 +33,7 @@ export function StepFrame({
 }) {
   return (
     <div className="focus lesson">
-      <FocusTop exitHref={exit} value={index} max={total} label={`${index + 1} / ${total}`} title={title} />
+      <FocusTop exitHref={exit} value={index} max={total} label="" title={title} />
       <div className="focus-body">
         <span className="step-label">{label}</span>
         {children}

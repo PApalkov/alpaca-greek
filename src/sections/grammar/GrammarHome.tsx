@@ -54,7 +54,7 @@ export function GrammarHome() {
                   <div className="topic-meter">
                     <ProgressBar value={s.solid} max={s.total} tone="good" />
                     <span className="muted tiny tabular">
-                      {s.solid}/{s.total} · {pct(s.accuracy)}
+                      {s.solid}/{s.total}{s.accuracy !== null && ` · ${pct(s.accuracy)}`}
                     </span>
                   </div>
                   <a className="btn btn-small" href={href("grammar", t.id, "drill")}>

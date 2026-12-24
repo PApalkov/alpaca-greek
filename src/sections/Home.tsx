@@ -101,7 +101,7 @@ export function Home() {
         </div>
       </article>
 
-      <div className="active-day compact">
+      <div className="lesson-pick">
         {picking ? (
           <label className="row wrap">
             <span className="muted">Текущий урок</span>

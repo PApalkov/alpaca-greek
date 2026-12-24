@@ -1,8 +1,9 @@
-import { CheckIcon } from "../components/Icons";
-import { PageHeader } from "../components/ui";
+import { useState } from "react";
+import { BackIcon, CheckIcon } from "../components/Icons";
+import { PageHeader, ProgressBar } from "../components/ui";
 import { useMistakes } from "../lib/mistakes";
 import { href } from "../lib/router";
-import { CURRICULUM } from "../program";
+import { CURRICULUM, lessonEpoch } from "../program";
 import { EXAMS } from "../program/examA1";
 import { useAllEpochs } from "../program/useContent";
 import type { LessonType } from "../program/types";
@@ -16,6 +17,9 @@ export function CoursePage() {
   const { mistakes } = useMistakes();
   // The course map shows every written epoch, so it loads them all; the outline shows until they arrive.
   const { epochs: EPOCHS } = useAllEpochs();
+  // Only the section being studied is open; the rest are one line each until tapped.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const currentEpoch = current ? lessonEpoch(current.id)?.id : undefined;
   const writingFor = (id: string) => Object.entries(course.writing).filter(([k]) => k === id || k.startsWith(`${id}#`)).map(([, t]) => t).filter(Boolean);
   return (
     <>
@@ -33,26 +37,30 @@ export function CoursePage() {
           </>
         }
       />
+      <div className="epoch-list">
       {CURRICULUM.map((plan) => {
         const epoch = EPOCHS.find((e) => e.id === plan.id);
         const done = epoch ? epoch.lessons.filter((l) => course.done[l.id]).length : 0;
         // A partly written epoch: written lessons, then the rest of the plan.
         const planned = epoch ? plan.lessons.slice(epoch.lessons.length) : plan.lessons;
         const exams = epoch ? EXAMS.filter((x) => x.after === plan.id) : [];
+        const open = toggled[plan.id] ?? plan.id === currentEpoch;
         return (
-          <section key={plan.id} className={`epoch ${epoch ? "" : "planned"}`}>
-            <header className="epoch-head">
+          <section key={plan.id} className={`epoch ${epoch ? "" : "planned"} ${open ? "open" : ""}`}>
+            <button className="epoch-head" aria-expanded={open} onClick={() => setToggled({ ...toggled, [plan.id]: !open })}>
               <span className="epoch-level">{plan.level}</span>
-              <div>
-                <h2 className="el">{plan.title}</h2>
-                <p className="muted small">
-                  {plan.titleRu} · {plan.summary}
-                </p>
-              </div>
+              <span className="epoch-titles">
+                <strong className="el">{plan.title}</strong>
+                <span className="muted small">{plan.titleRu}</span>
+              </span>
               <span className="muted small tabular">
                 {epoch ? `${done}/${plan.lessons.length}${planned.length ? ` · готово ${epoch.lessons.length}` : ""}` : "готовится"}
               </span>
-            </header>
+              <span className="epoch-chevron"><BackIcon size={16} /></span>
+            </button>
+            {epoch && <ProgressBar value={done} max={plan.lessons.length} tone="good" />}
+            {open && <p className="epoch-summary muted small">{plan.summary}</p>}
+            {open && (
             <ol className="epoch-lessons">
               {epoch &&
                 epoch.lessons.map((l, li) => {
@@ -104,9 +112,11 @@ export function CoursePage() {
                 </li>
               ))}
             </ol>
+            )}
           </section>
         );
       })}
+      </div>
     </>
   );
 }

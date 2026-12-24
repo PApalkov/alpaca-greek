@@ -28,7 +28,7 @@ export function ActiveDay({ compact = false }: { compact?: boolean }) {
 
   if (!editing)
     return (
-      <div className={`active-day ${compact ? "compact" : ""}`}>
+      <div className={compact ? "lesson-pick" : "active-day"}>
         <span>
           <span className="muted">День плана</span> <strong className="tabular">{current?.day ?? "—"}</strong>
           {current && <span className="muted"> · {current.topic}</span>}
