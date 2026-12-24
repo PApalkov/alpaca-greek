@@ -174,7 +174,7 @@ const stem = (w) => {
 /** Forms a stem cannot reach: irregular verbs. */
 const IRREGULAR = {
   είμαι: ["εισαι", "ειναι", "ειμαστε", "ειστε", "εισαστε"],
-  "πάω": ["πασ", "παει", "παμε", "πατε", "πανε"],
+  "πάω": ["πασ", "παει", "παμε", "πατε", "πανε", "πηγα", "πηγεσ", "πηγε", "πηγαμε", "πηγατε", "πηγαν"],
   "λέω": ["λεσ", "λεει", "λεμε", "λετε", "λενε"],
   "τρώω": ["τρωσ", "τρωει", "τρωμε", "τρωτε", "τρωνε"],
   "ζω": ["ζεισ", "ζει", "ζουμε", "ζειτε", "ζουν", "ζουνε"],
@@ -184,7 +184,7 @@ const IRREGULAR = {
  * checked like any other word unless it is here; add new characters and places as they appear.
  */
 const NAMES = new Set(
-  "Πάβελ Άννα Νίκος Μαρία Ελένη Κάτια Γιώργος Αντρέας Σοφία Λένα Κώστας Ρένα Θεσσαλονίκη Μακένζι Νάπα Δασκάλα Σερβιτόρος Πωλήτρια Λάρνακα Λεμεσός Λευκωσία Αθήνα Μόσχα Φοινικούδες Θάλασσα Ερμού Γιάννης Μιχάλης Αρτέμιδος Ζήνωνος Κιτιέως Αγίου Λαζάρου Τρόοδος Άλφα Ελευθερίας Σταύρος Ίρα Δέσποινα Γεωργίου Σοκόλοβα Ανδρούλα Αλυκή Πάφος"
+  "Πάβελ Άννα Νίκος Μαρία Ελένη Κάτια Γιώργος Αντρέας Σοφία Λένα Κώστας Ρένα Θεσσαλονίκη Μακένζι Νάπα Δασκάλα Σερβιτόρος Πωλήτρια Λάρνακα Λεμεσός Λευκωσία Αθήνα Μόσχα Φοινικούδες Θάλασσα Ερμού Γιάννης Μιχάλης Αρτέμιδος Ζήνωνος Κιτιέως Αγίου Λαζάρου Τρόοδος Άλφα Ελευθερίας Σταύρος Ίρα Δέσποινα Γεωργίου Σοκόλοβα Ανδρούλα Αλυκή Πάφος Ψιψίνα Αφροδίτη Βάσω Κίτιο Ζήνωνας Αμμόχωστος Ελπίδα"
     .split(" ")
     .map(stem),
 );
@@ -206,9 +206,26 @@ const taughtStems = [];
 for (const epoch of EPOCHS) {
   for (const lesson of epoch.lessons) {
     const ownLemmas = [...lesson.words.flatMap(lemmas), ...(lesson.extraWords ?? []).flatMap((w) => lemmas(w.el))];
-    const own = [...ownLemmas.map(stem), ...ownLemmas.flatMap((l) => (IRREGULAR[l] ?? []).map(strip))].filter((x) => x.length >= 2);
+    // A three-letter noun keeps its whole form as the stem (ώρα, ζώο), so its plural is added by hand.
+    const shortPlural = (l) => {
+      const x = strip(l);
+      if (x.length !== 3) return [];
+      return /[αη]$/.test(x) ? [x.slice(0, 2) + "εσ"] : x.endsWith("ο") ? [x.slice(0, 2) + "α"] : [];
+    };
+    const own = [...ownLemmas.map(stem), ...ownLemmas.flatMap((l) => (IRREGULAR[l] ?? []).map(strip)), ...ownLemmas.flatMap(shortPlural)].filter((x) => x.length >= 2);
     taughtStems.push(...own);
-    const isTaught = (token) => FUNCTION_WORDS.has(strip(token)) || taughtStems.some((st) => strip(token).startsWith(st));
+    // The aorist of a taught verb: without the augment (έκανα → κανα) and with the stem consonant back
+    // (έψαξα → ψαχ-, έκρυψα → κρυβ-).
+    const pastShapes = (x) => {
+      const bases = /^[εη]/.test(x) && x.length > 4 ? [x, x.slice(1)] : [x];
+      return bases.flatMap((b) => {
+        const i = Math.max(b.lastIndexOf("ξ"), b.lastIndexOf("ψ"));
+        if (i < 1) return [b];
+        const back = b[i] === "ξ" ? ["χν", "χ", "γ", "κ", "ζ"] : ["φ", "β", "π", "ευ"];
+        return [b, ...back.map((c) => b.slice(0, i) + c)];
+      });
+    };
+    const isTaught = (token) => FUNCTION_WORDS.has(strip(token)) || pastShapes(strip(token)).some((x) => taughtStems.some((st) => x.startsWith(st)));
 
     // Every new word is met twice in its lesson: in the dialogue/reading and in an exercise.
     // Only Greek the learner reads or types counts (not grammar notes, hints or the word card).

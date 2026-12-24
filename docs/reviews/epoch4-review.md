@@ -290,4 +290,4 @@ Not applied, with reasons:
 
 ## Temp files
 
-Scripts used for this review (read-only, safe to delete): `/private/tmp/claude-504/-Users-pavelapalkov-IdeaProjects-alpaca-greek/976e2bf4-5ae9-4b66-8590-74afa19bb8d1/scratchpad/review/dump.mjs`, `check.mjs`, and their outputs `e4.txt`, `e3.txt` in the same directory.
+Scripts used for this review were read-only and lived in the session's temporary directory.
