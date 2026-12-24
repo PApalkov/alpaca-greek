@@ -53,7 +53,7 @@ npm run render:icons       # favicon + app icons from AlpacaBadge (needs Chrome)
 
 ## Open items
 
-- **Epoch 3 facts to confirm with the owner:** bus 425 fare (texts say 1,50 €; web sources say 2,40–2,70 € cash), frequency (texts: every half hour) and ride time (20 minutes). In e3 l06, l15, l19, l20.
+- **Epoch 3 facts to confirm with the owner:** bus 425 fare (texts say 1,50 €; web sources say 2,40–2,70 € cash), frequency (texts: every half hour) and ride time (20 minutes). In e3 l06, l15, l19, l20. Also the Larnaca–Limassol bus fare: 4 € in the e3-l06 write model and closing role-play; guides give 5 € since April 2025.
 - **Before epoch 6:** the end of `docs/LESSON_PROMPT.md` lists the vocabulary debt, the e6 / e7 lessons that epoch 5 already pre-teaches (double negation, passive aorist, two clitics). Decided by the owner: A2 writing time is stated as 45 minutes; task essays in A2 epochs stay at 100–130 words (more practice than the exam's 80–100).
 - **Checker, not done:** the 3rd-person subject pronoun (`Αυτή χτύπησε…`) is not automatic; a verb's past forms are automatic only if it is in `PAST_FORMS` (`src/lib/greek.ts`).
 - **Mock exams:** A1 is written (`src/program/examA1.ts`, `#/exam/a1`). Planned: a second A1 paper after epoch 6 and an A2 paper after epoch 8. A validator check for a sentence repeated inside one practice step is not written.

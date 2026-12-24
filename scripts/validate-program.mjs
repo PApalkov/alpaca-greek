@@ -270,6 +270,27 @@ for (const epoch of EPOCHS) {
   }
 }
 
+// ---------- closing role-plays: every core and practice lesson of these epochs ends with a short speak step ----------
+const SPEAK_EVERY_LESSON = new Set(["e1", "e2", "e3", "e4", "e5"]);
+const { speakPrompt, chatLinks } = await server.ssrLoadModule("/src/program/aiPrompts.ts");
+let closingSpeaks = 0;
+for (const epoch of EPOCHS) {
+  if (!SPEAK_EVERY_LESSON.has(epoch.id)) continue;
+  for (const lesson of epoch.lessons) {
+    const type = lesson.type ?? "core";
+    if (type !== "core" && type !== "practice") continue;
+    const last = lesson.steps[lesson.steps.length - 1];
+    if (last?.kind !== "speak") {
+      err(lesson.id, "a core or practice lesson of this epoch must end with a speak step");
+      continue;
+    }
+    closingSpeaks++;
+    if (last.goals.length < 3 || last.goals.length > 4) warn(lesson.id, `closing role-play has ${last.goals.length} goals (3–4)`);
+    if (!chatLinks(speakPrompt({ level: epoch.level, title: last.title, scenario: last.scenario, aiRole: last.aiRole, goals: last.goals }))[0].prefilled)
+      warn(lesson.id, "closing role-play is too long for a pre-filled chat link: shorten scenario, aiRole or goals");
+  }
+}
+
 // ---------- mock exams (src/program/examA1.ts): the shape of the official paper ----------
 const { EXAMS } = await server.ssrLoadModule("/src/program/examA1.ts");
 const { PART_POINTS, taskScore } = await server.ssrLoadModule("/src/program/exam.ts");

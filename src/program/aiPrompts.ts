@@ -11,7 +11,7 @@ const LEARNER =
 
 const jsonTail = (max: number) => `At the very end, add this block exactly (a program reads it):
 \`\`\`json
-{"score": <total 0-${max}>, "errors": [{"wrong": "<short fragment with the mistake, 1-6 words, as the learner wrote it>", "right": "<corrected fragment>", "rule": "<the rule in Russian, one sentence>"}]}
+{"score": <total 0-${max}>, "errors": [{"wrong": "<short fragment with the mistake, 1-6 words, as the learner wrote or said it>", "right": "<corrected fragment>", "rule": "<the rule in Russian, one sentence>"}]}
 \`\`\`
 Up to 10 most important mistakes in "errors"; leave out purely stylistic ones.`;
 
@@ -48,8 +48,14 @@ Answer in Russian, in this order:
 ${JSON_TAIL}`;
 }
 
+/**
+ * A spoken role-play. The Greek lines quoted in the role are a closed list: a model cannot know what «the
+ * words of lessons 1–7» are, so the lines are the only level control. The review comes as text, after the
+ * learner types «разбор»: a voice must not read a table and a JSON block aloud.
+ */
 export function speakPrompt(p: { level: string; title: string; scenario: string; aiRole: string; goals: string[] }) {
-  return `Let's practise speaking Modern Greek. ${LEARNER} Current level: ${p.level}.
+  const hint = p.level.startsWith("A1") ? ", then its meaning in Russian" : "";
+  return `Let's practise speaking Modern Greek. I am a Russian-speaking adult in Larnaca, Cyprus, learning Standard Modern Greek (not Cypriot dialect). Current level: ${p.level}.
 
 Role-play "${p.title}" (the details are in Russian).
 You are: ${p.aiRole}
@@ -57,10 +63,11 @@ Situation: ${p.scenario}
 My goals in the conversation:
 ${p.goals.map((g) => `- ${g}`).join("\n")}
 
-Rules:
-- Speak only Greek, in simple ${p.level} sentences, 1-2 sentences at a time, then wait for my answer.
-- Do not correct me during the conversation; keep it going (ask again only if you cannot understand me). If I switch to Russian, give me the Greek phrase I need.
-- When the goals are done or I say "τέλος", step out of the role and give a review in Russian: my mistakes as "было → стало → правило", scores 0-5 for task completion, vocabulary, grammar and fluency, total out of 20, and 3 tips.
+Rules (I will most likely talk to you in voice mode):
+- Speak only Greek, slowly: one short line at a time, then wait for my answer, however long I take. I have a Russian accent: take what you hear as Greek.
+- If your role quotes Greek lines, say them in that order and add no questions, topics or words of your own; you may repeat or shorten a line. For anything else the role needs (repeating my order, a price, an answer it has no line for), use a few words from those lines, from my answers, or numbers. If no lines are quoted, use only grammar and words a ${p.level} learner knows; the role says which tenses are allowed.
+- Do not correct me during the conversation. If you cannot understand me or my answer does not fit, repeat your last line more slowly, in the same words. If I am stuck or speak Russian, say the Greek phrase I need once, slowly${hint}, wait for me to repeat it, and go on.
+- When the goals are done or I say "τέλος", leave the role and say only, in Russian, that I should type "разбор". Never read the review aloud. When I type it, write the review in Russian: my mistakes (wrong, right, rule), scores 0-5 for task completion, vocabulary, grammar and fluency, total out of 20, and 3 sentences to practise aloud. A short correct answer is a full answer at this level. If you heard me through speech recognition, say which mistakes you are not sure of, and do not judge my pronunciation.
 
 ${JSON_TAIL}
 

@@ -327,6 +327,10 @@ export function SpeakStep({
   onDone: () => void;
 }) {
   const prompt = speakPrompt({ level, title: step.title, scenario: step.scenario, aiRole: step.aiRole, goals: step.goals });
+  // The partner's lines are in the role for the AI; the learner should hear them, not read them first.
+  const cut = step.aiRole.indexOf("По порядку:");
+  const roleIntro = cut < 0 ? step.aiRole : step.aiRole.slice(0, cut).trim().replace(/[.;,]$/, "");
+  const roleLines = cut < 0 ? "" : step.aiRole.slice(cut);
   return (
     <StepFrame
       {...frame}
@@ -339,7 +343,13 @@ export function SpeakStep({
     >
       <h2 className="step-title">{step.title}</h2>
       <p className="lead-ru">{step.scenario}</p>
-      <p className="muted">ИИ играет роль: {step.aiRole}</p>
+      <p className="muted">ИИ играет роль: {roleIntro}</p>
+      {roleLines && (
+        <details className="prompt-preview">
+          <summary>Показать реплики собеседника</summary>
+          <p className="muted small">{roleLines}</p>
+        </details>
+      )}
       <ul className="checklist plain">
         {step.goals.map((g) => (
           <li key={g}>
@@ -349,8 +359,8 @@ export function SpeakStep({
         ))}
       </ul>
       <p className="muted small">
-        Лучше голосом: вставь запрос в приложение ChatGPT или Claude на телефоне и включи голосовой режим. Говори сам, не подглядывай в
-        текст. Чтобы закончить, скажи «τέλος» — ИИ даст разбор
+        Лучше голосом: открой запрос в ChatGPT или Claude, отправь его и включи голосовой режим. Говори сам, не подглядывай в текст. Чтобы
+        закончить, скажи «τέλος», выйди из голосового режима и напиши в чате «разбор». Для другого ИИ скопируй запрос и вставь его в чат
       </p>
       <AiReview chat prompt={prompt} reviewKey={reviewKey} review={{ kind: "speak", title: step.title, text: "" }} />
     </StepFrame>
