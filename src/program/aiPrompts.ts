@@ -49,6 +49,36 @@ ${JSON_TAIL}`;
 }
 
 /**
+ * The short guided writing at the end of a core lesson (a few sentences about yourself). The model
+ * text shows the AI what the lesson expects; the learner writes about their own life, so differing
+ * from the model is not a mistake.
+ */
+export function writePrompt(p: { level: string; task: string; hints: string[]; model: string[]; text: string; title?: string }) {
+  return `You are an experienced teacher of Modern Greek. ${LEARNER} Current level: ${p.level}.
+${tenseNote(p.level)}
+Check a short piece of writing from today's lesson.
+${p.title ? `Lesson: ${p.title}\n` : ""}Task (in Russian): ${p.task}
+The text should cover:
+${p.hints.map((h) => `- ${h}`).join("\n")}
+A model answer, only to show the expected level and length (the learner writes about themself, so other facts and words are fine):
+${p.model.map((m) => `- ${m}`).join("\n")}
+
+Learner's text:
+"""
+${p.text.trim()}
+"""
+
+Answer in Russian, briefly, in this order:
+1. The corrected text (monotonic accents), every correction in bold. If a sentence is right, leave it as it is.
+2. Each mistake as "было → стало → правило" in one line: articles, cases, endings, verb forms, word order, spelling and stress marks.
+3. Completeness: which points of the list are covered and which are missing; for a missing one, give the Greek sentence that would cover it.
+4. One sentence said more naturally, within ${p.level}.
+5. A score out of 20: task completion, vocabulary, grammar, spelling, 0-5 each. Do not take points off for things above ${p.level} or for being short when every point is covered.
+
+${JSON_TAIL}`;
+}
+
+/**
  * A spoken role-play with the AI as a teacher in a role. The Greek lines quoted in the role are the
  * vocabulary limit (a model cannot know what «the words of lessons 1–7» are), but not a script to enforce:
  * the AI leads the learner to each goal, steps out in Russian when they are lost, and corrects lightly.

@@ -120,7 +120,19 @@ export function LessonPlayer({ id }: { id: string }) {
         />
       );
     case "write":
-      return <WriteStep frame={frame} step={step} saved={course.writing[id] ?? ""} onSave={(t) => saveWriting(id, t)} onDone={next} />;
+      return (
+        <WriteStep
+          key={part.index}
+          frame={frame}
+          step={step}
+          level={lessonEpoch(id)?.level ?? "A1"}
+          lessonTitle={`Урок ${lessonNumber(id)} · ${lesson.title}`}
+          reviewKey={`${id}#w${part.index}`}
+          saved={course.writing[id] ?? ""}
+          onSave={(t) => saveWriting(id, t)}
+          onDone={next}
+        />
+      );
     case "essay": {
       const key = `${id}#${part.index}`;
       return (

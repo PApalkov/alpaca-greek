@@ -33,6 +33,7 @@ export function ProgressPage() {
   const settings = useRoute()[1] === "settings";
   const counts = wordCounts(items);
   const fileRef = useRef<HTMLInputElement>(null);
+  const fileMode = useRef<"merge" | "replace">("merge");
   const [msg, setMsg] = useState("");
   const on = today();
 
@@ -46,7 +47,18 @@ export function ProgressPage() {
   const direction = (meta.wordDirection as Direction) ?? "mix";
 
   const exportFile = async () => {
-    const blob = new Blob([await store.exportAll()], { type: "application/json" });
+    const json = await store.exportAll();
+    // On a phone the share sheet (AirDrop, Files, a messenger) is the short way to the other device.
+    const file = new File([json], `alpaca-greek-${on}.json`, { type: "application/json" });
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+    const blob = new Blob([json], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `alpaca-greek-${on}.json`;
@@ -55,12 +67,27 @@ export function ProgressPage() {
   };
   const importFile = async (file: File) => {
     try {
-      await store.importAll(await file.text());
+      if (fileMode.current === "replace") {
+        await store.importAll(await file.text());
+        await reload();
+        setMsg("Прогресс на этом устройстве заменён данными из файла");
+        return;
+      }
+      const s = await store.mergeAll(await file.text());
       await reload();
-      setMsg("Прогресс восстановлен из файла");
+      setMsg(
+        s.added + s.updated + s.lessons === 0
+          ? "В файле нет ничего нового: здесь прогресс уже не меньше"
+          : `Объединено: новых карточек ${s.added}, обновлено ${s.updated}, уроков добавлено ${s.lessons}. Чтобы на втором устройстве было то же самое, сохрани файл здесь и объедини там`,
+      );
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Не получилось прочитать файл");
     }
+  };
+  const pickFile = (mode: "merge" | "replace") => {
+    if (mode === "replace" && !confirm("Заменить весь прогресс на этом устройстве данными из файла? То, чего нет в файле, пропадёт. Чтобы ничего не потерять, выбери «Объединить с файлом»")) return;
+    fileMode.current = mode;
+    fileRef.current?.click();
   };
   const reset = async () => {
     if (!confirm("Стереть весь прогресс на этом устройстве? Сначала лучше сохранить резервную копию")) return;
@@ -220,14 +247,29 @@ export function ProgressPage() {
         <section className="panel">
           <h2 className="panel-title">Резервная копия</h2>
           <p className="muted small">
-            Прогресс хранится только на этом устройстве ({total} {plural(total, "ответ", "ответа", "ответов")}). Сохрани файл, чтобы перенести его или не потерять
+            Прогресс хранится только на этом устройстве ({total} {plural(total, "ответ", "ответа", "ответов")}). Чтобы свести телефон и компьютер:
+            сохрани файл на одном устройстве и нажми «Объединить с файлом» на другом. Ничего не теряется: у каждой карточки берётся более свежее
+            состояние, а пройденные уроки, тексты и разборы складываются
           </p>
           <div className="row wrap">
             <button className="btn btn-small" onClick={exportFile}>Сохранить файл</button>
-            <button className="btn btn-small" onClick={() => fileRef.current?.click()}>Загрузить</button>
+            <button className="btn btn-small btn-primary" onClick={() => pickFile("merge")}>Объединить с файлом</button>
+          </div>
+          <div className="row wrap">
+            <button className="btn btn-small" onClick={() => pickFile("replace")}>Заменить из файла</button>
             <button className="btn btn-small btn-danger" onClick={reset}>Стереть всё</button>
           </div>
-          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = ""; // the same file can be chosen again
+              if (f) void importFile(f);
+            }}
+          />
           {msg && <p className="small">{msg}</p>}
         </section>
       </div>

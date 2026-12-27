@@ -11,6 +11,7 @@
     "extract:cards": "python3 scripts/extract_cards.py",
     "validate:program": "node scripts/validate-program.mjs",
     "test:answers": "node scripts/check-answers.mjs",
+    "test:merge": "node scripts/check-merge.mjs",
     "smoke": "node scripts/smoke-lessons.mjs",
     "render:icons": "node scripts/render-icons.mjs"
   },

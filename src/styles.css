@@ -1131,6 +1131,72 @@ tbody tr:last-child th {
   font-weight: var(--fw-bold);
 }
 
+a.day-group-title {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lesson-words {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.lesson-words li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 4px 0;
+}
+
+.lesson-words li + li {
+  border-top: 1px solid var(--border);
+}
+
+.lesson-words .lw-el .el {
+  font-weight: var(--fw-bold);
+}
+
+.lesson-words .badge {
+  align-self: center;
+}
+
+@media (max-width: 559px) {
+  .lesson-words li {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .lesson-words .lw-ru {
+    grid-column: 1;
+    grid-row: 2;
+    color: var(--text-2);
+    font-size: var(--fs-2);
+  }
+  .lesson-words .badge,
+  .lesson-words .icon-btn {
+    grid-row: 1 / span 2;
+  }
+}
+
+.rule-source {
+  margin: -4px 0 8px;
+}
+
+.rule-toc ol {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 6px;
+}
+
+.rule-toc .link-btn {
+  text-align: left;
+}
+
+.rules-col .panel.rules {
+  scroll-margin-top: 72px;
+}
+
 .day-group-title::first-letter {
   text-transform: uppercase;
 }

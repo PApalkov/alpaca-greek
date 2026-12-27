@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { ItemState } from "../lib/leitner";
+import { mergeBackups, parseBackup } from "./merge";
 import type { DayActivity, ProgressBackup, ProgressStore } from "./progressStore";
 
 class AlpacaDb extends Dexie {
@@ -54,14 +55,25 @@ export class DexieProgressStore implements ProgressStore {
   }
 
   async importAll(json: string) {
-    const data = JSON.parse(json) as ProgressBackup;
-    if (data.app !== "alpaca-greek" || data.version !== 1) throw new Error("Это не файл прогресса Alpaca Greek");
+    const data = parseBackup(json);
     await this.db.transaction("rw", this.db.items, this.db.meta, this.db.activity, async () => {
       await this.clear();
       await this.db.items.bulkPut(data.items);
       await this.db.meta.bulkPut(Object.entries(data.meta).map(([key, value]) => ({ key, value })));
       await this.db.activity.bulkPut(data.activity);
     });
+  }
+
+  async mergeAll(json: string) {
+    const file = parseBackup(json);
+    const local = JSON.parse(await this.exportAll()) as ProgressBackup;
+    const { merged, summary } = mergeBackups(local, file);
+    await this.db.transaction("rw", this.db.items, this.db.meta, this.db.activity, async () => {
+      await this.db.items.bulkPut(merged.items);
+      await this.db.meta.bulkPut(Object.entries(merged.meta).map(([key, value]) => ({ key, value })));
+      await this.db.activity.bulkPut(merged.activity);
+    });
+    return summary;
   }
 
   async clear() {

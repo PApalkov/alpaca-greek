@@ -270,6 +270,36 @@ for (const epoch of EPOCHS) {
   }
 }
 
+// ---------- grammar steps: each names its topic of the «Грамматика» tab ----------
+const { REF_TOPICS } = await server.ssrLoadModule("/src/grammar/reference.ts");
+const REF_IDS = new Set(REF_TOPICS.map((t) => t.id));
+for (const epoch of EPOCHS)
+  for (const lesson of epoch.lessons)
+    for (const step of lesson.steps)
+      if (step.kind === "grammar") {
+        if (!REF_IDS.has(step.topic)) err(lesson.id, `grammar step «${step.title}» needs a topic from src/grammar/reference.ts (got ${JSON.stringify(step.topic)})`);
+        for (const t of step.also ?? [])
+          if (!REF_IDS.has(t) || t === step.topic) err(lesson.id, `grammar step «${step.title}»: "also" must list other topics from src/grammar/reference.ts (got ${JSON.stringify(t)})`);
+        if (step.topic === "overview" && lesson.id !== "e1-l10") err(lesson.id, `grammar step «${step.title}»: the "overview" topic is hidden; file the rule under its real topic`);
+        if (/урок[аеу]? \d|из урока|что вчера|прошло(го|м) урок|следующ(ем|его) урок|через (два|три) урок/i.test(JSON.stringify(step.blocks)))
+          warn(lesson.id, `grammar step «${step.title}» refers to a lesson («урок N», «вчера»): on the topic page that means nothing; name the rule or the topic`);
+        const pages = new Set([step.topic, ...(step.also ?? [])]);
+        for (const b of step.blocks) {
+          for (const t of b.on ?? [])
+            if (!pages.has(t)) err(lesson.id, `grammar step «${step.title}»: a block is tagged on: "${t}", which is neither the step's topic nor in its "also"`);
+          if (b.kind === "table" && b.head.some((h) => !h.trim()) && b.head.some((h) => h.trim()))
+            warn(lesson.id, `grammar step «${step.title}»: a table has an empty column head`);
+        }
+        if (step.blocks.every((b) => b.aside || (b.on && !b.on.includes(step.topic))))
+          err(lesson.id, `grammar step «${step.title}» shows nothing on its own topic page`);
+      }
+
+// «Коротко» of the topic pages
+const { SUMMARIES } = await server.ssrLoadModule("/src/grammar/summaries.ts");
+for (const id of Object.keys(SUMMARIES)) if (!REF_IDS.has(id)) err("summaries.ts", `no such topic: ${id}`);
+for (const t of REF_TOPICS)
+  if (!t.hidden && !SUMMARIES[t.id] && !t.drill) warn("summaries.ts", `topic «${t.title}» has no «Коротко»`);
+
 // ---------- closing role-plays: every core and practice lesson of these epochs ends with a short speak step ----------
 const SPEAK_EVERY_LESSON = new Set(["e1", "e2", "e3", "e4", "e5"]);
 const { speakPrompt, chatLinks } = await server.ssrLoadModule("/src/program/aiPrompts.ts");

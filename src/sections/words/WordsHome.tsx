@@ -5,7 +5,10 @@ import { today } from "../../lib/dates";
 import { LEARNED_BOX } from "../../lib/leitner";
 import { useProgress } from "../../lib/progress";
 import { href } from "../../lib/router";
+import type { CourseState } from "../../lib/lesson";
+import { useContent } from "../../program/useContent";
 import { ActiveDay } from "./ActiveDay";
+import { metLessons } from "./LessonWordsView";
 import { activeDay, dayStatus, dueWords, wordCounts, type DayStatus } from "./wordStats";
 
 const FILTERS: [DayStatus | "all", string][] = [
@@ -21,6 +24,10 @@ export function WordsHome() {
   const next = activeDay(items, meta);
   const counts = wordCounts(items);
   const [filter, setFilter] = useState<DayStatus | "all">("all");
+  const { epochs } = useContent();
+  const met = metLessons(epochs, items, (meta.course as Partial<CourseState> | undefined)?.done ?? {}).flatMap((e) => e.lessons);
+  const lessonCount = met.length;
+  const lessonWordCount = met.reduce((n, l) => n + l.words.length, 0);
 
   const shown = days
     .map((d) => ({ ...d, status: dayStatus(d.words, items) }))
@@ -54,6 +61,17 @@ export function WordsHome() {
       />
 
       <ActiveDay />
+
+      <a className="topic-row link-row" href={href("words", "lessons")}>
+        <span className="topic-main">
+          <strong>Слова из уроков</strong>
+          <span className="muted small">
+            {lessonCount
+              ? `${lessonWordCount} ${plural(lessonWordCount, "слово", "слова", "слов")} из ${lessonCount} ${plural(lessonCount, "урока", "уроков", "уроков")}, по урокам; пополняется само`
+              : "появятся здесь после первого урока"}
+          </span>
+        </span>
+      </a>
 
       <section>
         <div className="section-head">

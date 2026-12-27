@@ -1,5 +1,6 @@
 import type { DateStr } from "../lib/dates";
 import type { ItemState } from "../lib/leitner";
+import type { MergeSummary } from "./merge";
 
 export interface DayActivity {
   date: DateStr;
@@ -19,7 +20,10 @@ export interface ProgressStore {
   loadActivity(): Promise<DayActivity[]>;
   saveActivity(day: DayActivity): Promise<void>;
   exportAll(): Promise<string>;
+  /** Replaces everything on this device with the file. */
   importAll(json: string): Promise<void>;
+  /** Merges the file into what is on this device (see merge.ts); nothing is lost on either side. */
+  mergeAll(json: string): Promise<MergeSummary>;
   clear(): Promise<void>;
 }
 

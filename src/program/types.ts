@@ -8,6 +8,7 @@
 
 import type { SceneVariant } from "../components/Scene";
 import type { RuleBlock } from "../grammar/questions";
+import type { GrammarTopicId } from "../grammar/reference";
 
 /**
  * core: new words and one grammar point · practice: no new grammar, longer and harder tasks ·
@@ -54,7 +55,12 @@ export type Step =
   /** `listenFirst`: the text is hidden until the learner has listened to it (listening comprehension). */
   | { kind: "dialogue"; title: string; lines: DialogueLine[]; listenFirst?: boolean }
   | { kind: "reading"; title: string; text: { el: string; ru: string }[]; listenFirst?: boolean }
-  | { kind: "grammar"; title: string; blocks: RuleBlock[] }
+  /**
+   * `topic`: the rule's page in the «Грамматика» tab (ids in src/grammar/reference.ts);
+   * `also`: other pages that show it too, when the step teaches a second thing (σε + article in a verb lesson).
+   */
+  /** `pin`: a summary step; its topic page shows it first. */
+  | { kind: "grammar"; title: string; topic: GrammarTopicId; also?: GrammarTopicId[]; pin?: boolean; blocks: RuleBlock[] }
   | { kind: "practice"; title: string; exercises: Exercise[] }
   /** Short guided writing, self-checked against a model. */
   | { kind: "write"; task: string; hints: WriteHint[]; model: string[] }

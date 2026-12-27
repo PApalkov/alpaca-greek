@@ -7,7 +7,7 @@ import { wordKey, type Word } from "../../data/words";
 import { fixFinalSigma } from "../../lib/greek";
 import { useProgress } from "../../lib/progress";
 import { speak, speakAll, stopSpeaking } from "../../lib/speech";
-import { essayPrompt, speakPrompt } from "../../program/aiPrompts";
+import { essayPrompt, speakPrompt, writePrompt } from "../../program/aiPrompts";
 import type { Step, WriteHint } from "../../program/types";
 import { Rules } from "../grammar/TopicView";
 import { FocusTop } from "../practice/Session";
@@ -185,22 +185,29 @@ const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleL
 /** A check that starts with a space matches only at the start of a word (" αν " is not ticked by όταν). */
 const hintMet = (h: WriteHint, text: string) => !!h.check?.some((c) => (" " + plain(text).replace(/\s+/g, " ") + " ").includes(plain(c)));
 
-/** Free writing about yourself: a checklist that ticks itself, then a model text to compare with. */
+/** Free writing about yourself: a checklist that ticks itself, an AI check of the text, and a model text to compare with. */
 export function WriteStep({
   frame,
   step,
+  level,
+  lessonTitle,
+  reviewKey,
   saved,
   onSave,
   onDone,
 }: {
   frame: Frame;
   step: Extract<Step, { kind: "write" }>;
+  level: string;
+  lessonTitle: string;
+  reviewKey: string;
   saved: string;
   onSave: (text: string) => void;
   onDone: () => void;
 }) {
   const [text, setText] = useState(saved);
   const [compared, setCompared] = useState(false);
+  const prompt = writePrompt({ level, task: step.task, hints: step.hints.map((h) => h.text), model: step.model, text, title: lessonTitle });
   const compare = () => {
     const t = fixFinalSigma(text);
     setText(t);
@@ -250,6 +257,8 @@ export function WriteStep({
           <p className="muted small">Сравни со своим текстом: артикли, окончания, ударения. Текст сохранён в разделе «Курс»</p>
         </section>
       )}
+      <h3 className="section-title">Проверка ИИ: ошибки и полнота</h3>
+      <AiReview prompt={prompt} reviewKey={reviewKey} review={{ kind: "essay", title: lessonTitle, text }} disabled={!text.trim()} onSend={() => onSave(fixFinalSigma(text))} />
     </StepFrame>
   );
 }

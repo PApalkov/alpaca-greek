@@ -17,8 +17,10 @@ import { LessonPlayer } from "./sections/lesson/LessonPlayer";
 import { Drill, MixedPractice } from "./sections/grammar/Drill";
 import { GrammarHome } from "./sections/grammar/GrammarHome";
 import { Tables } from "./sections/grammar/Tables";
+import { RefTopicView } from "./sections/grammar/RefTopicView";
 import { TopicView } from "./sections/grammar/TopicView";
 import { DayView } from "./sections/words/DayView";
+import { LessonWordsView } from "./sections/words/LessonWordsView";
 import { LearnDay, Review } from "./sections/words/Review";
 import { WordsHome } from "./sections/words/WordsHome";
 
@@ -29,9 +31,11 @@ function page(route: string[]): ReactNode {
       if (a === "review") return <Review />;
       if (a === "learn") return <LearnDay key={b} day={Number(b)} />;
       if (a === "day") return <DayView day={Number(b)} />;
+      if (a === "lessons") return <LessonWordsView />;
       return <WordsHome />;
     case "grammar":
       if (a === "tables") return <Tables />;
+      if (a === "topic") return <RefTopicView id={b} />;
       if (a && b === "drill") return <Drill key={a} id={a} />;
       if (a) return <TopicView id={a} />;
       return <GrammarHome />;
