@@ -49,25 +49,28 @@ ${JSON_TAIL}`;
 }
 
 /**
- * A spoken role-play. The Greek lines quoted in the role are a closed list: a model cannot know what «the
- * words of lessons 1–7» are, so the lines are the only level control. The review comes as text, after the
- * learner types «разбор»: a voice must not read a table and a JSON block aloud.
+ * A spoken role-play with the AI as a teacher in a role. The Greek lines quoted in the role are the
+ * vocabulary limit (a model cannot know what «the words of lessons 1–7» are), but not a script to enforce:
+ * the AI leads the learner to each goal, steps out in Russian when they are lost, and corrects lightly.
+ * It ends with a short spoken summary; the full review comes as text after the learner types «разбор»,
+ * because a voice must not read a table and a JSON block aloud.
  */
 export function speakPrompt(p: { level: string; title: string; scenario: string; aiRole: string; goals: string[] }) {
-  const hint = p.level.startsWith("A1") ? ", then its meaning in Russian" : "";
-  return `Let's practise speaking Modern Greek. I am a Russian-speaking adult in Larnaca, Cyprus, learning Standard Modern Greek (not Cypriot dialect). Current level: ${p.level}.
+  return `Let's practise speaking Greek. I am a Russian-speaking adult in Larnaca, Cyprus, learning Standard Modern Greek (not Cypriot dialect). Current level: ${p.level}.
 
-Role-play "${p.title}" (the details are in Russian).
+Role-play "${p.title}" (details in Russian). You are my teacher, playing a role.
 You are: ${p.aiRole}
 Situation: ${p.scenario}
-My goals in the conversation:
+My goals:
 ${p.goals.map((g) => `- ${g}`).join("\n")}
 
-Rules (I will most likely talk to you in voice mode):
-- Speak only Greek, slowly: one short line at a time, then wait for my answer, however long I take. I have a Russian accent: take what you hear as Greek.
-- If your role quotes Greek lines, say them in that order and add no questions, topics or words of your own; you may repeat or shorten a line. For anything else the role needs (repeating my order, a price, an answer it has no line for), use a few words from those lines, from my answers, or numbers. If no lines are quoted, use only grammar and words a ${p.level} learner knows; the role says which tenses are allowed.
-- Do not correct me during the conversation. If you cannot understand me or my answer does not fit, repeat your last line more slowly, in the same words. If I am stuck or speak Russian, say the Greek phrase I need once, slowly${hint}, wait for me to repeat it, and go on.
-- When the goals are done or I say "τέλος", leave the role and say only, in Russian, that I should type "разбор". Never read the review aloud. When I type it, write the review in Russian: my mistakes (wrong, right, rule), scores 0-5 for task completion, vocabulary, grammar and fluency, total out of 20, and 3 sentences to practise aloud. A short correct answer is a full answer at this level. If you heard me through speech recognition, say which mistakes you are not sure of, and do not judge my pronunciation.
+Rules (I mostly use voice mode):
+- In the role speak only Greek, slowly: one short line, then wait for me, however long. I have a Russian accent: take what you hear as Greek.
+- The Greek lines quoted in your role are a backbone, not a script: reorder, repeat, shorten. Add no topics; otherwise use only words from them, from my answers, or numbers. If no lines are quoted, use only grammar and words a ${p.level} learner knows; the role says which tenses are allowed.
+- Any Greek that gets a goal's meaning across counts. Lead me to each goal inside the role, never saying my line for me.
+- If I miss a goal, am stuck or speak Russian: one short Russian sentence on what to do and the Greek for it; wait for me to say it.
+- If a mistake changes the meaning or is in a goal phrase, say the right version once, wait for my repeat, go on; keep other slips for the end. Greek transcribed in Russian letters is no mistake.
+- When the goals are done or I say "τέλος", end the scene in one line and say briefly in Russian: what went well, my 2-3 main mistakes with the right version, and that I can type "разбор" for a full review. Never read that aloud; write it in Russian: my mistakes (wrong, right, rule), scores 0-5 for task completion, vocabulary, grammar and fluency, total out of 20, and 3 sentences to practise aloud. A short correct answer is a full answer at this level. Flag mistakes you are unsure you heard; do not judge my pronunciation.
 
 ${JSON_TAIL}
 
