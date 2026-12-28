@@ -46,7 +46,7 @@ function deviceSetting(key: string) {
   const subscribe = (cb: () => void) => (listeners.add(cb), () => void listeners.delete(cb));
   /** The stored value, or "" while nothing has been chosen. */
   const use = () => useSyncExternalStore(subscribe, read, () => "");
-  return { use, write };
+  return { use, read, write };
 }
 
 const keypadSetting = deviceSetting("alpaca.keypad");
@@ -77,6 +77,27 @@ const ruleCardSetting = deviceSetting("alpaca.ruleCard");
 export function useRuleCardOpen(): [open: boolean, set: (open: boolean) => void, chosen: boolean] {
   const value = ruleCardSetting.use();
   return [value !== "folded", (open) => ruleCardSetting.write(open ? "open" : "folded"), value !== ""];
+}
+
+const lookupTipSetting = deviceSetting("alpaca.lookupTip");
+
+/**
+ * The one-time line «Забыл слово? Нажми на него» under the first exercise with tappable Greek (a UI
+ * hint: not progress, not in the backup). "new": never shown on this device; "shown": shown once, kept
+ * only for the rest of the exercise list where it appeared (WordLookup.tsx); "seen": closed, or a word
+ * was looked up (old devices store "seen" only).
+ */
+export function useLookupTip(): [state: "new" | "shown" | "seen", dismiss: () => void] {
+  const v = lookupTipSetting.use();
+  return [v === "" ? "new" : v === "shown" ? "shown" : "seen", dismissLookupTip];
+}
+
+export function markLookupTipShown() {
+  if (!lookupTipSetting.read()) lookupTipSetting.write("shown");
+}
+
+export function dismissLookupTip() {
+  if (lookupTipSetting.read() !== "seen") lookupTipSetting.write("seen");
 }
 
 export const isTouch = () => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { store, requestPersistentStorage, type DayActivity } from "../storage";
 import { addDays, today } from "./dates";
-import { answer as leitnerAnswer, introduce, type ItemState } from "./leitner";
+import { answer as leitnerAnswer, introduce, lookedUp, type ItemState } from "./leitner";
 
 interface Progress {
   ready: boolean;
@@ -12,6 +12,8 @@ interface Progress {
   answer(key: string, ok: boolean, supported?: boolean): void;
   /** Put items into box 1 without answering, spreading their first review over `spreadDays`. */
   introduce(keys: string[], spreadDays?: number): void;
+  /** A word card looked up in an exercise: due tomorrow in its own box (leitner.ts `lookedUp`); not an answer. */
+  lookUp(key: string): void;
   setMeta(key: string, value: unknown): void;
   reload(): Promise<void>;
 }
@@ -68,14 +70,24 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const lookUp = useCallback((key: string) => {
+    const on = today();
+    setItems((prev) => {
+      const next = lookedUp(prev.get(key), key, on);
+      if (!next) return prev;
+      void store.saveItems([next]);
+      return new Map(prev).set(key, next);
+    });
+  }, []);
+
   const setMeta = useCallback((key: string, value: unknown) => {
     setMetaState((prev) => ({ ...prev, [key]: value }));
     void store.saveMeta(key, value);
   }, []);
 
   const value = useMemo(
-    () => ({ ready, items, meta, activity, answer, introduce: introduceKeys, setMeta, reload }),
-    [ready, items, meta, activity, answer, introduceKeys, setMeta, reload],
+    () => ({ ready, items, meta, activity, answer, introduce: introduceKeys, lookUp, setMeta, reload }),
+    [ready, items, meta, activity, answer, introduceKeys, lookUp, setMeta, reload],
   );
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

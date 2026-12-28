@@ -6,7 +6,8 @@ import type { DayActivity, ProgressBackup } from "./progressStore";
  * session). Nothing is summed, so merging the same file twice, or A into B and B into A, gives the
  * same result on both sides:
  * - a card (word, exercise, personal mistake): the copy answered last wins, with its `sup` mark or
- *   without it; on the same day a right answer with the rule in view yields to the other copy;
+ *   without it; a copy never answered yields to one with answers; on the same day a right answer
+ *   with the rule in view yields to the other copy;
  *   counters take the larger value;
  * - a day of activity: the copy with more answers;
  * - lessons done, saved texts, AI reviews, mistakes, exam papers: the union of both;
@@ -37,6 +38,9 @@ const weight = (s: ItemState) => (s.sup === "right" ? 0 : 1);
  * a mark, so both directions agree.
  */
 function fresher(a: ItemState, b: ItemState) {
+  // A card put into the box but never answered on one device (a words step, a word looked up in an
+  // exercise) yields to a copy with answers: its date is not the date of an answer.
+  if (!a.seen !== !b.seen) return b.seen > 0;
   if (a.last !== b.last) return b.last > a.last;
   if (weight(a) !== weight(b)) return weight(b) > weight(a);
   if (a.seen !== b.seen) return b.seen > a.seen;

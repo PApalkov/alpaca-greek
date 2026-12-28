@@ -152,6 +152,7 @@ export function LessonPlayer({ id }: { id: string }) {
   if (part.kind === "warm-words")
     return <Flashcards words={warm.words} record exit={exit} title={`${frame.title} · разминка: слова`} onDone={next} />;
   if (part.kind === "warm-items")
+    // No `lesson`: the warm-up comes before the words step, so this lesson's words are not met yet.
     return <Session items={warm.items} exitHref={exit} title={`${frame.title} · разминка`} next={{ label: "Дальше: новый материал", onClick: next, pause }} />;
   if (part.kind === "finish") {
     // Still marked: answered with the rule and not yet without it (the round took the others).
@@ -175,6 +176,7 @@ export function LessonPlayer({ id }: { id: string }) {
         <Session
           key={part.index}
           items={practiceItems(lesson, part.index)}
+          lesson={id}
           exitHref={exit}
           title={`${frame.title} · ${step.title}`}
           next={{ label: "Дальше", onClick: next, pause }}
@@ -257,6 +259,7 @@ function RoundStep({
   return (
     <Session
       items={items}
+      lesson={lesson.id}
       exitHref={frame.exit}
       title={`${frame.title} · без правила`}
       next={{ label: "Дальше", onClick: next, pause }}

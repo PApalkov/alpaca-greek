@@ -14,6 +14,7 @@
     "test:merge": "node scripts/check-merge.mjs",
     "test:drills": "node scripts/check-drills.mjs",
     "test:support": "node scripts/check-support.mjs",
+    "test:lookup": "node scripts/check-lookup.mjs",
     "smoke": "node scripts/smoke-lessons.mjs",
     "render:icons": "node scripts/render-icons.mjs"
   },

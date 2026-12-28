@@ -4,14 +4,17 @@ import { GreekInput } from "../../components/GreekInput";
 import { Marks, useTypedAnswer } from "../../components/TypedAnswer";
 import { CloseIcon, SpeakerIcon } from "../../components/Icons";
 import { ProgressBar, SpeakButton } from "../../components/ui";
+import { LookupScope, LookupTip, Tappable } from "../../components/WordLookup";
 import { StepMenu } from "../../components/StepMenu";
 import { questionKey, type BuildItem, type ChooseItem, type Item, type ListenItem, type Question, type SpotItem, type TranslateItem } from "../../grammar/questions";
 import { normalizeAnswer, type Verdict } from "../../lib/greek";
 import { keepsKnown } from "../../lib/leitner";
+import { tokenize } from "../../lib/lookupTokens";
 import { useProgress } from "../../lib/progress";
 import { shouldRequeue, usePracticeSettings } from "../../lib/settings";
 import { supportCounts } from "../../lib/support";
 import { speak, speakAll } from "../../lib/speech";
+import { LESSON } from "../../program";
 
 interface Result {
   verdict: Verdict;
@@ -44,6 +47,26 @@ interface Entry {
 
 const isKnown = (r: Result) => r.verdict === "correct" && !r.hinted && !r.retried;
 
+/** The lesson an exercise comes from (`lesson.<id>.<step>.<n>`); none for drills and personal mistakes. */
+const lessonOf = (item: Item) => (item.id.startsWith("lesson.") ? item.id.split(".")[1] : undefined);
+
+/** What the word popover must not show while the exercise is open (src/lib/lookup.ts `shown`). */
+function answersOf(item: Item): string[] {
+  switch (item.kind) {
+    case "choice":
+      return [item.answer, ...(item.accept ?? [])];
+    case "translate":
+      return item.answers;
+    case "listen":
+      return [item.el];
+    case "build":
+    case "choose":
+      return [item.answer];
+    case "spot":
+      return [item.fix];
+  }
+}
+
 export function Session({
   items,
   exitHref,
@@ -55,6 +78,7 @@ export function Session({
   afterWrong,
   summaryNote,
   noOptions,
+  lesson,
 }: {
   items: Item[];
   exitHref: string;
@@ -76,6 +100,8 @@ export function Session({
   summaryNote?: { clean?: string; mistakes?: string; supported?: string };
   /** No «Показать варианты»: the round without the rule asks for recall only. */
   noOptions?: boolean;
+  /** The lesson on screen: its words count as met for the word popover (src/components/WordLookup.tsx). */
+  lesson?: string;
 }) {
   const { answer, items: progress } = useProgress();
   const { repeatMistakes } = usePracticeSettings();
@@ -163,7 +189,16 @@ export function Session({
     );
   }
 
+  // Tapping a Greek word shows its meaning (vocabulary help): the same in the warm-up and the round
+  // «Без правила», and it never counts as the rule in view.
+  const from = lessonOf(entry.item);
   return (
+    <LookupScope
+      lessonIds={[from, lesson].filter((x): x is string => !!x)}
+      answers={result ? undefined : answersOf(entry.item)}
+      determiners={entry.item.kind !== "choose"}
+      reset={`${pos}:${result ? 1 : 0}`}
+    >
     <div className="focus">
       <FocusTop exitHref={exitHref} value={pos} max={queue.length} label={`${pos + 1} / ${queue.length}`} title={title} />
       {top}
@@ -174,10 +209,11 @@ export function Session({
         {entry.item.kind === "spot" && <SpotView q={entry.item} result={result} onResult={report} />}
         {entry.item.kind === "translate" && <TranslateView q={entry.item} result={result} onResult={report} />}
         {entry.item.kind === "listen" && <ListenView q={entry.item} result={result} onResult={report} />}
-        {entry.item.kind === "choose" && <ChooseView q={entry.item} result={result} onResult={report} />}
+        {entry.item.kind === "choose" && <ChooseView q={entry.item} result={result} onResult={report} test={!!from && LESSON.get(from)?.type === "test"} />}
       </div>
       {result && <Feedback result={result} onNext={next} extra={!isKnown(result) && !result.supported ? afterWrong?.(entry.item) : undefined} />}
     </div>
+    </LookupScope>
   );
 }
 
@@ -217,7 +253,9 @@ function Feedback({ result, onNext, extra }: { result: Result; onNext: () => voi
           <strong>{label}</strong>
           {!ok && (
             <div className="row el answer-line">
-              {result.answer}
+              <span>
+                <Tappable text={result.answer} />
+              </span>
               {result.say && <SpeakButton text={result.say} size={18} />}
             </div>
           )}
@@ -226,7 +264,11 @@ function Feedback({ result, onNext, extra }: { result: Result; onNext: () => voi
               Ты написал: <span className="el">{result.typed}</span>
             </div>
           )}
-          {result.explain && <div className="small explain">{result.explain}</div>}
+          {result.explain && (
+            <div className="small explain">
+              <Tappable text={result.explain} />
+            </div>
+          )}
           {extra}
         </div>
         <button className="btn btn-primary" onClick={onNext} autoFocus>
@@ -237,19 +279,31 @@ function Feedback({ result, onNext, extra }: { result: Result; onNext: () => voi
   );
 }
 
+/**
+ * The words around the gap can be tapped; the gap itself only once the answer is shown. Then the line
+ * is read whole, the answer in the gap, so a phrase across the gap resolves («Με λένε Άννα»).
+ */
 function Prompt({ text, filled, state }: { text: string; filled?: string; state?: "ok" | "bad" }) {
   const parts = text.split("___");
+  const done = !!state && !!filled;
+  const line = done ? parts.join(filled) : text;
+  const starts = parts.map((_, i) => parts.slice(0, i).reduce((n, p) => n + p.length + (done ? filled!.length : 3), 0));
   return (
     <div className="prompt el">
       {parts.map((part, i) => (
         <span key={i}>
-          {part}
-          {i < parts.length - 1 && <span className={`gap ${state ?? ""}`}>{filled ?? " "}</span>}
+          <Tappable text={part} line={line} from={starts[i]} />
+          {i < parts.length - 1 && (
+            <span className={`gap ${state ?? ""}`}>{done ? <Tappable text={filled!} line={line} from={starts[i] + part.length} /> : filled ?? " "}</span>
+          )}
         </span>
       ))}
     </div>
   );
 }
+
+/** A Greek line with a word to tap (the one-time tip is shown only then). */
+const hasWords = (text: string) => tokenize(text).some((t) => t.word);
 
 /**
  * Gap-fill answered by typing: recall works better than recognition. "Показать варианты" turns the
@@ -288,6 +342,7 @@ function ChoiceView({ q, result, onResult, noOptions }: { q: Question; result: R
         <p className="task-hint">{q.hint}</p>
       </div>
       <Prompt text={q.prompt} filled={result ? q.answer : typing ? typed.text || undefined : chosen ?? undefined} state={state} />
+      {hasWords(q.prompt) && <LookupTip />}
       {typing ? (
         <div className="answer-zone">
           {typed.marks && !result && <Marks marks={typed.marks} />}
@@ -375,6 +430,9 @@ function BuildView({ q, result, onResult }: { q: BuildItem; result: Result | nul
 function SpotView({ q, result, onResult }: { q: SpotItem; result: Result | null; onResult: (r: Result) => void }) {
   const [tapped, setTapped] = useState<number | "none" | null>(null);
   const correctSentence = q.wrong.length === 0;
+  // Once answered, the words are looked up in the whole sentence (phrases across words resolve).
+  const line = q.words.join(" ");
+  const starts = q.words.map((_, i) => q.words.slice(0, i).reduce((n, w) => n + w.length + 1, 0));
 
   const finish = (choice: number | "none") => {
     if (result) return;
@@ -389,11 +447,16 @@ function SpotView({ q, result, onResult }: { q: SpotItem; result: Result | null;
         <span className="task-label">Найди ошибку</span>
         <p className="task-hint">{q.ru} Нажми на неверное слово или выбери «Всё верно»</p>
       </div>
+      {/* A tap on a word is the answer here, so the words can be looked up only once it is given. */}
       <div className="spot-line el">
         {q.words.map((w, i) => {
           const s = !result ? "" : q.wrong.includes(i) ? "bad" : tapped === i ? "miss" : "";
-          return (
-            <button key={i} className={`spot-word ${s}`} disabled={!!result} onClick={() => finish(i)}>
+          return result ? (
+            <span key={i} className={`spot-word done ${s}`}>
+              <Tappable text={w} line={line} from={starts[i]} />
+            </span>
+          ) : (
+            <button key={i} className={`spot-word ${s}`} onClick={() => finish(i)}>
               {w}
             </button>
           );
@@ -401,7 +464,10 @@ function SpotView({ q, result, onResult }: { q: SpotItem; result: Result | null;
       </div>
       {result && !correctSentence && (
         <p className="fix-line">
-          <span className="muted small">Правильно:</span> <span className="el">{q.fix}</span>
+          <span className="muted small">Правильно:</span>{" "}
+          <span className="el">
+            <Tappable text={q.fix} />
+          </span>
         </p>
       )}
       {!result && (
@@ -425,7 +491,8 @@ function TranslateView({ q, result, onResult }: { q: TranslateItem; result: Resu
       <div className="task">
         <span className="task-label">{q.label ?? "Переведи на греческий"}</span>
       </div>
-      <p className={`prompt ${q.label ? "el" : "ru"}`}>{q.ru}</p>
+      {/* «Исправь свою ошибку»: the wrong Greek phrase can be looked up only once answered. */}
+      <p className={`prompt ${q.label ? "el" : "ru"}`}>{q.label ? <Tappable text={q.ru} off={!result} /> : q.ru}</p>
       <TypedZone typed={typed} result={result} placeholder="Напиши фразу по-гречески" giveUpLabel="Не знаю" />
     </>
   );
@@ -453,7 +520,11 @@ function ListenView({ q, result, onResult }: { q: ListenItem; result: Result | n
           Медленнее
         </button>
       </div>
-      {result && <p className="prompt el">{q.el}</p>}
+      {result && (
+        <p className="prompt el">
+          <Tappable text={q.el} />
+        </p>
+      )}
       <TypedZone typed={typed} result={result} giveUpLabel="Не разобрал" />
     </>
   );
@@ -490,7 +561,12 @@ function TypedZone({
 }
 
 /** Comprehension of a text: the text can be read again, or (listening) only played again. */
-function ChooseView({ q, result, onResult }: { q: ChooseItem; result: Result | null; onResult: (r: Result) => void }) {
+/**
+ * The text and a question written in Greek can be looked up; a Greek phrase quoted in a Russian
+ * question («Θα φάμε μαζί» — о каком времени?) only after answering, since it is what is asked; in a
+ * test lesson nothing before answering. The options are buttons: never.
+ */
+function ChooseView({ q, result, onResult, test }: { q: ChooseItem; result: Result | null; onResult: (r: Result) => void; test?: boolean }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [showText, setShowText] = useState(false);
   const choose = (o: string) => {
@@ -527,12 +603,21 @@ function ChooseView({ q, result, onResult }: { q: ChooseItem; result: Result | n
       )}
       {showText && q.context && (
         <div className="context-text el">
-          {q.context.lines.map((l, i) => (
-            <p key={i}>{l}</p>
-          ))}
+          {q.context.lines.map((l, i) => {
+            const who = l.match(/^[^:]{1,20}: /)?.[0] ?? "";
+            return (
+              <p key={i}>
+                {who}
+                <Tappable text={l.slice(who.length)} off={test && !result} />
+              </p>
+            );
+          })}
         </div>
       )}
-      <p className="prompt question">{q.question}</p>
+      <p className="prompt question">
+        <Tappable text={q.question} off={!result && (test || /[а-яё]/i.test(q.question))} />
+      </p>
+      {!test && !/[а-яё]/i.test(q.question) && hasWords(q.question) && <LookupTip />}
       <div className="options">
         {q.options.map((o, i) => {
           const s = !result ? "" : o === q.answer ? "ok" : o === chosen ? "bad" : "dim";

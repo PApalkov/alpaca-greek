@@ -60,6 +60,25 @@ export function answer(prev: ItemState | undefined, key: string, ok: boolean, on
   return next;
 }
 
+/**
+ * A word card looked up in an exercise (tap on a word): it comes back in the word review tomorrow, in
+ * its own box. A tap is weak evidence (a check, a tap to hear the word, a tap after the answer), so it
+ * costs nothing: tomorrow's answer moves the card on from its box, or sends it to box 1 by the usual
+ * rule. Only the due date moves, and only nearer; `seen`, `correct`, `box`, `sup` and `last` stay.
+ * `last` is the day of the last answer, and a tap is not one: in a merge, any answer the other device
+ * gave after this device's last one wins (a mistake there still sends the card to box 1); against a
+ * copy of the same answers, the sooner due date wins, so the lookup survives. A card not in the box
+ * yet is put into box 1 (never answered: it yields to an answered copy, src/storage/merge.ts).
+ * Returns null when nothing changes (already due by tomorrow, e.g. a second tap the same day). The
+ * day's activity is not touched.
+ */
+export function lookedUp(prev: ItemState | undefined, key: string, on: DateStr): ItemState | null {
+  if (!prev) return introduce(key, on);
+  const due = addDays(on, BOX_INTERVAL_DAYS[1]);
+  if (prev.due <= due) return null;
+  return { ...prev, due };
+}
+
 export function isDue(s: ItemState, on: DateStr): boolean {
   return s.due <= on;
 }

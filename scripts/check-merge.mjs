@@ -206,7 +206,7 @@ assert.equal(odd.items[1].sup, "wrong");
   // And 200 000 pairs of arbitrary states of one card (any box, counters, dates and mark), as a file could hold them.
   const days = ["2026-12-26", "2026-12-27", "2026-12-28"];
   const any = () => {
-    const seen = 1 + pick(6);
+    const seen = pick(7); // 0: put into the box, never answered (a words step, a lookup)
     const s = { key: "g:r", box: 1 + pick(6), due: addDays(days[pick(3)], pick(4)), seen, correct: pick(seen + 1), last: days[pick(3)] };
     const mark = pick(3);
     return mark === 0 ? s : { ...s, sup: mark === 1 ? "right" : "wrong" };
@@ -221,6 +221,14 @@ assert.equal(odd.items[1].sup, "wrong");
   }
   console.log(`merge: 200000 arbitrary pairs: ${arbitraryBad} not commutative or not idempotent`);
   assert.equal(arbitraryBad, 0, "merge is commutative and idempotent on any two states");
+}
+
+// A card put into the box but never answered on one device yields to the other device's answers, whatever the dates.
+{
+  const introduced = { key: "w:7", box: 1, due: "2026-12-29", seen: 0, correct: 0, last: "2026-12-28" };
+  const answered = item("w:7", 4, "2026-12-20", 5, 4);
+  for (const [x, y] of [[introduced, answered], [answered, introduced]])
+    assert.deepEqual(mergeBackups(backup([x], {}, []), backup([y], {}, [])).merged.items[0], answered, "an answered copy beats a newer copy with no answers");
 }
 
 // An empty device takes everything; a wrong file is refused.
