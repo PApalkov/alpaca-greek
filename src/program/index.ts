@@ -89,8 +89,18 @@ function textBefore(lesson: Lesson, stepIndex: number): TextContext | undefined 
   return undefined;
 }
 
-/** Turns a lesson exercise into a practice item. Ids are positional: `lesson.<lessonId>.<step>.<n>`. */
-export function exerciseItem(ex: Exercise, id: string, context?: TextContext): Item {
+/**
+ * A lesson that teaches numbers or time expressions (the clock, days, dates): its dictation trains how they are
+ * spelled, so digits are not accepted there by default.
+ */
+export const teachesNumbers = (lesson: Lesson) =>
+  lesson.steps.some((s) => s.kind === "grammar" && [s.topic, ...(s.also ?? [])].some((t) => t === "numbers" || t === "time"));
+
+/**
+ * Turns a lesson exercise into a practice item. Ids are positional: `lesson.<lessonId>.<step>.<n>`.
+ * `digitsDefault`: whether a dictation accepts numbers in digits when the exercise does not say (see `listen`).
+ */
+export function exerciseItem(ex: Exercise, id: string, context?: TextContext, digitsDefault = true): Item {
   switch (ex.kind) {
     case "gap":
       return {
@@ -107,7 +117,7 @@ export function exerciseItem(ex: Exercise, id: string, context?: TextContext): I
     case "translate":
       return { kind: "translate", id, ru: ex.ru, answers: [ex.answer, ...(ex.accept ?? [])], explain: ex.explain };
     case "listen":
-      return { kind: "listen", id, el: ex.el, ru: ex.ru };
+      return { kind: "listen", id, el: ex.el, ru: ex.ru, digits: ex.digits ?? digitsDefault };
     case "build": {
       const words = sentenceTiles(ex.answer);
       return {
@@ -135,9 +145,10 @@ function index(epoch: Epoch) {
     lesson.steps.forEach((step, si) => {
       if (step.kind !== "practice") return;
       const context = textBefore(lesson, si);
+      const digits = !teachesNumbers(lesson);
       step.exercises.forEach((ex, ei) => {
         const id = `lesson.${lesson.id}.${si}.${ei}`;
-        LESSON_ITEMS.set(id, exerciseItem(ex, id, context));
+        LESSON_ITEMS.set(id, exerciseItem(ex, id, context, digits));
       });
     });
   }

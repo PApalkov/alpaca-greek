@@ -6,8 +6,11 @@ export interface CourseState {
   current?: string;
   /** Finished lessons → date of finishing. */
   done: Record<string, DateStr>;
-  /** Where an unfinished lesson was left: lesson id and step index. */
-  resume?: { id: string; step: number };
+  /**
+   * Where an unfinished lesson was left: lesson id and step index. `round`: left just before the
+   * round «Без правила», which comes before that step (it is not a step of its own).
+   */
+  resume?: { id: string; step: number; round?: true };
   /** The learner's own texts from writing steps, by lesson id. */
   writing: Record<string, string>;
 }

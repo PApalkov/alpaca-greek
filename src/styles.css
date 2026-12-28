@@ -2114,6 +2114,342 @@ a.day-group-title {
   padding: 8px 0;
 }
 
+/* What to notice in a text before its rule: the focus line, the marked forms, the rule sheet. */
+.text-focus {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: var(--r-3);
+  background: var(--surface-2);
+}
+
+.text-focus-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.text-focus-lead {
+  font-size: var(--fs-1);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.text-focus-name {
+  font-size: var(--fs-3);
+  font-weight: var(--fw-bold);
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.text-focus-where {
+  margin-top: 2px;
+  font-size: var(--fs-2);
+  color: var(--text-2);
+}
+
+.text-focus .btn {
+  flex: none;
+}
+
+@media (max-width: 559px) {
+  .text-focus {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .text-focus .btn {
+    align-self: flex-start;
+  }
+}
+
+/* A tint, not an underline: it must not read as a link. */
+mark.new-form {
+  color: inherit;
+  background: var(--indigo-4);
+  border-radius: var(--r-1);
+  padding: 1px 3px;
+  margin: 0 -1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.text-line.playing mark.new-form {
+  background: var(--indigo-6);
+}
+
+.rule-sheet {
+  width: min(720px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(85dvh, 960px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-5);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+  overscroll-behavior: contain;
+}
+
+.rule-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.rule-sheet::backdrop {
+  background: rgba(18, 20, 23, 0.45);
+}
+
+:root:has(.rule-sheet[open]) {
+  overflow: hidden;
+}
+
+.rule-sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rule-sheet-body {
+  overflow-y: auto;
+  padding: 16px 24px 32px;
+}
+
+.rule-sheet-body section + section {
+  margin-top: 32px;
+}
+
+@media (max-width: 559px) {
+  /* A bottom sheet on the phone. */
+  .rule-sheet {
+    width: 100%;
+    max-height: 88dvh;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: var(--r-5) var(--r-5) 0 0;
+    animation: rise 0.2s ease-out;
+  }
+  .rule-sheet-top {
+    padding-left: 16px;
+  }
+  .rule-sheet-body {
+    padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * The lesson's rule («Правило»), short, above the exercises of a practice step. Not sticky: it
+ * scrolls away with the exercise (and then no longer counts as in view, see RuleCard.tsx), and its
+ * body is capped so that the prompt, the field and the buttons stay in view with the phone keyboard
+ * open. Folds to one line.
+ */
+.rule-card {
+  border-radius: var(--r-3);
+  background: var(--surface-2);
+}
+
+.rule-card-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 0;
+}
+
+.rule-card-toggle {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 12px;
+  border: none;
+  border-radius: var(--r-3);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rule-card-toggle svg {
+  flex: none;
+  color: var(--text-2);
+  transform: rotate(-90deg);
+}
+
+.rule-card.open .rule-card-toggle svg {
+  transform: none;
+}
+
+.rule-card-kicker {
+  flex: none;
+  font-size: var(--fs-1);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.rule-card-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-2);
+  font-weight: var(--fw-bold);
+}
+
+.rule-card-top .btn {
+  flex: none;
+}
+
+.rule-card-body {
+  padding: 0 12px 12px;
+}
+
+.rule-card-note {
+  margin-bottom: 8px;
+  font-size: var(--fs-1);
+  color: var(--text-2);
+}
+
+.rule-card-scroll {
+  max-height: min(15rem, 32dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--r-2);
+  background: var(--surface);
+  padding: 4px 8px;
+  font-size: var(--fs-2);
+}
+
+.rule-card-scroll .table-wrap {
+  margin: 0;
+}
+
+.rule-card-scroll th,
+.rule-card-scroll td {
+  padding: 4px 8px;
+}
+
+.rule-card-scroll td:first-child {
+  font-weight: var(--fw-bold);
+}
+
+.rule-card-scroll td.el {
+  font-size: var(--fs-2);
+}
+
+.rule-card-scroll p {
+  margin: 6px 0;
+}
+
+.rule-card-part + .rule-card-part {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.rule-card-sub {
+  font-weight: var(--fw-bold);
+}
+
+/* Four or five columns: tighter cells, so that most tables fit a 390 px phone without scrolling sideways. */
+.rule-card-table.many th,
+.rule-card-table.many td {
+  padding: 4px 5px;
+}
+
+.rule-card-table.many td.el,
+.rule-card-table.many table {
+  font-size: var(--fs-1);
+}
+
+/* Still wider than the card: it scrolls sideways, and the edge and a line under it say so. */
+.rule-card-table.wide .table-wrap {
+  box-shadow: inset -12px 0 8px -8px var(--border);
+}
+
+.rule-card-more-side {
+  font-size: var(--fs-1);
+  color: var(--text-2);
+}
+
+/* «Ещё 12 строк — открыть правило целиком»: the rows the card leaves out are in the full rule. */
+.rule-card-more {
+  display: block;
+  margin: 4px 0;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: var(--fs-1);
+  font-weight: var(--fw-bold);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Open, the name has the room ("Правило" is said by the note under it) and wraps to two lines rather than being cut. */
+.rule-card.open .rule-card-kicker {
+  display: none;
+}
+
+.rule-card.open .rule-card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+/* A short visible height (the keyboard open, a phone on its side): no note, a smaller window. */
+.rule-card.short .rule-card-note {
+  display: none;
+}
+
+.rule-card.short .rule-card-scroll {
+  max-height: 5.5rem;
+}
+
+.focus-body.under-top {
+  padding-top: 16px;
+}
+
+/* The round «Без правила»: what it is, in one line, where the card stood. */
+.round-note {
+  padding: 8px 12px;
+  border-radius: var(--r-3);
+  background: var(--surface-2);
+  font-size: var(--fs-2);
+  color: var(--text-2);
+}
+
+.round-note strong {
+  color: var(--text);
+}
+
+.rule-peek {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 4px;
+}
+
+.feedback .rule-peek .btn {
+  flex: none;
+  height: 32px;
+}
+
 .lesson-rules {
   font-size: var(--fs-4);
 }

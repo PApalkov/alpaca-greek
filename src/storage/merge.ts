@@ -5,7 +5,9 @@ import type { DayActivity, ProgressBackup } from "./progressStore";
  * Merging two copies of the progress (this device and a file from another device or an older
  * session). Nothing is summed, so merging the same file twice, or A into B and B into A, gives the
  * same result on both sides:
- * - a card (word, exercise, personal mistake): the copy answered last wins; counters take the larger value;
+ * - a card (word, exercise, personal mistake): the copy answered last wins, with its `sup` mark or
+ *   without it; on the same day a right answer with the rule in view yields to the other copy;
+ *   counters take the larger value;
  * - a day of activity: the copy with more answers;
  * - lessons done, saved texts, AI reviews, mistakes, exam papers: the union of both;
  * - settings and the hand-picked «current lesson»: this device keeps its own.
@@ -23,11 +25,26 @@ type Dict = Record<string, unknown>;
 const dict = (v: unknown): Dict => (v && typeof v === "object" && !Array.isArray(v) ? (v as Dict) : {});
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
-/** True when `b` is the fresher state of the same card. */
+/** 0 for a right answer given with the rule in view, which yields on the same day; 1 for every other answer. */
+const weight = (s: ItemState) => (s.sup === "right" ? 0 : 1);
+
+/**
+ * True when `b` is the fresher state of the same card. Answers carry a date, not a time, so on the
+ * same day a right answer with the rule in view (`sup: "right"`) yields to any other answer: it never
+ * overwrites a success without the rule on the other device, and it would not have moved the box
+ * anyway. A wrong answer with the rule is a mistake like any other and competes on the counters
+ * (more answers, then the higher box, then the sooner due date); a full tie goes to the copy without
+ * a mark, so both directions agree.
+ */
 function fresher(a: ItemState, b: ItemState) {
   if (a.last !== b.last) return b.last > a.last;
+  if (weight(a) !== weight(b)) return weight(b) > weight(a);
   if (a.seen !== b.seen) return b.seen > a.seen;
-  return b.box > a.box;
+  if (a.box !== b.box) return b.box > a.box;
+  // Alike so far, but due on different days (e.g. a file edited by hand): the sooner review, so
+  // both directions agree. (A known exercise redone with the rule is not touched at all, leitner.ts.)
+  if (a.due !== b.due) return b.due < a.due;
+  return !!a.sup !== !!b.sup && !b.sup;
 }
 
 function mergeItems(local: ItemState[], file: ItemState[]) {
@@ -122,5 +139,11 @@ export function parseBackup(json: string): ProgressBackup {
     throw new Error("Это не файл прогресса Alpaca Greek");
   }
   if (data?.app !== "alpaca-greek" || data.version !== 1 || !Array.isArray(data.items)) throw new Error("Это не файл прогресса Alpaca Greek");
-  return { ...data, meta: data.meta ?? {}, activity: data.activity ?? [] };
+  // `sup` is "right" or "wrong"; anything else in a file is dropped.
+  const items = data.items.map((s) => {
+    if (s?.sup === undefined || s.sup === "right" || s.sup === "wrong") return s;
+    const { sup: _bad, ...rest } = s;
+    return rest;
+  });
+  return { ...data, items, meta: data.meta ?? {}, activity: data.activity ?? [] };
 }

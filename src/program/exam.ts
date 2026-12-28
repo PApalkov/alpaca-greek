@@ -114,7 +114,8 @@ const sounds = (s: string) =>
 
 /**
  * Is this answer right? A note is right when the word is the one that was said: accents and spelling
- * by ear (Σάβατο, δορεάν) do not cost the point, as at the first levels of the real exam.
+ * by ear (Σάβατο, δορεάν) do not cost the point, as at the first levels of the real exam. A number may be
+ * written in digits (8 for οχτώ, 3,50 € for τρία ευρώ και πενήντα λεπτά).
  */
 export function itemCorrect(item: ExamItem, given: ExamAnswer): boolean {
   switch (item.kind) {
@@ -129,7 +130,7 @@ export function itemCorrect(item: ExamItem, given: ExamAnswer): boolean {
     case "note": {
       if (typeof given !== "string" || given.trim() === "") return false;
       const keys = [item.answer, ...(item.accept ?? [])];
-      return checkAnswer(given, keys) !== "wrong" || keys.some((k) => sounds(k) === sounds(given));
+      return checkAnswer(given, keys, { digits: true }) !== "wrong" || keys.some((k) => sounds(k) === sounds(given));
     }
   }
 }

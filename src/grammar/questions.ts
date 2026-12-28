@@ -1,3 +1,4 @@
+import { checkAnswer } from "../lib/greek";
 import { shuffle } from "../lib/random";
 import {
   GENDER_LABEL,
@@ -14,8 +15,10 @@ import {
   type Noun,
   type Slot,
 } from "./nouns";
+import { GENERATED } from "./drills";
 import { BUILDS, SPOTS } from "./practice";
 import { BLANK, SENTENCES, blanks } from "./sentences";
+import { SUMMARIES } from "./summaries";
 import { PERSONS, PERSON_RU, VERBS, VERB_RULES } from "./verbs";
 
 /** Gap-fill, answered by typing; `options` are only a hint. */
@@ -31,6 +34,8 @@ export interface Question {
   answer: string;
   /** Other spellings accepted when typing. */
   accept?: string[];
+  /** Numbers typed in digits are accepted (checkAnswer's `digits`): the time drill's dates and years (the clock is asked in words). */
+  digits?: boolean;
   explain?: string;
   /** Full correct Greek to read aloud after answering. */
   say?: string;
@@ -97,6 +102,8 @@ export interface ListenItem {
   id: string;
   el: string;
   ru: string;
+  /** Numbers typed in digits are accepted (see the `listen` exercise in src/program/types.ts). */
+  digits?: boolean;
 }
 
 export type Item = Question | BuildItem | SpotItem | TranslateItem | ListenItem | ChooseItem;
@@ -140,8 +147,13 @@ function nounOptions(noun: Noun, slot: Slot): string[] {
   const trap = stressTrap(noun, slot);
   const wrongArticle = shuffle(OTHER_GENDER_ARTICLE[slot] ?? []).map((a) => `${a} ${f}`);
   const pool = [trap && `${article(noun.g, slot, f)} ${trap}`, ...sameNumber, ...wrongArticle, ...paradigm];
+  return pickWrong(answer, pool);
+}
+
+/** The answer and up to three forms the checker rejects: a typed «το φίλο» is right, so it is never offered as wrong. */
+function pickWrong(answer: string, pool: (string | null | false | undefined)[]): string[] {
   const out = [answer];
-  for (const p of pool) if (p && !out.includes(p) && out.length < 4) out.push(p);
+  for (const p of pool) if (p && !out.includes(p) && out.length < 4 && checkAnswer(p, [answer]) !== "correct") out.push(p);
   return shuffle(out);
 }
 
@@ -150,9 +162,7 @@ function seOptions(noun: Noun, slot: "accSg" | "accPl"): string[] {
   const f = form(noun, slot)!;
   const twin = answer.startsWith("στην ") ? `στη ${f}` : answer.startsWith("στη ") ? `στην ${f}` : null;
   const pool = [twin, ...shuffle(["στον", "στην", "στο", "στους", "στις", "στα"].map((a) => `${a} ${f}`))];
-  const out = [answer];
-  for (const p of pool) if (p && !out.includes(p) && out.length < 4) out.push(p);
-  return shuffle(out);
+  return pickWrong(answer, pool);
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -388,12 +398,14 @@ export type RuleBlock =
   | ({ kind: "ex"; el: string; ru: string } & BlockPlace)
   | ({ kind: "table"; head: string[]; rows: string[][] } & BlockPlace);
 
-export type TopicGroup = "nouns" | "sentences" | "verbs";
+export type TopicGroup = "nouns" | "sentences" | "verbs" | "words" | "numbers";
 
 export const GROUP_TITLE: Record<TopicGroup, string> = {
   nouns: "Существительные",
   sentences: "Предложения",
   verbs: "Глаголы",
+  words: "Местоимения, предлоги, прилагательные",
+  numbers: "Числа и время",
 };
 
 export interface Topic {
@@ -620,7 +632,21 @@ export const TOPICS: Topic[] = [
       },
     ],
   },
+  // Generated drills (src/grammar/drills.ts): appended after the first eight, whose order the mixed
+  // practice relies on. Their rules are the topic's «Коротко», so the two never drift apart.
+  generatedTopic("past", "verbs", "Прошедшее время: аорист", "διάβασα, πήγα, σηκώθηκα"),
+  generatedTopic("pronouns", "words", "Местоимения", "τον βλέπω, του δίνω, για μένα"),
+  generatedTopic("numbers", "numbers", "Числа и количество", "τρεις μέρες, διακόσια ευρώ"),
+  generatedTopic("time", "numbers", "Время и календарь", "στις πέντε, τη Δευτέρα, το 2016"),
+  generatedTopic("prepositions", "words", "Предлоги", "στο σπίτι, από τη Ρωσία, δίπλα στο"),
+  generatedTopic("adjectives", "words", "Прилагательные и сравнение", "τη μεγάλη πλατεία, πιο μικρή από"),
+  generatedTopic("future", "verbs", "Будущее время", "θα είμαι, δεν θα πάω"),
+  generatedTopic("likes", "words", "Нравится, болит", "μου αρέσει, με πονάει"),
 ];
+
+function generatedTopic(id: keyof typeof GENERATED, group: TopicGroup, title: string, subtitle: string): Topic {
+  return { id, group, title, subtitle, questions: GENERATED[id], rules: SUMMARIES[id] ?? [] };
+}
 
 export const TOPIC = new Map(TOPICS.map((t) => [t.id, t]));
 

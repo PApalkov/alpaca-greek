@@ -38,6 +38,10 @@ export const PracticeIcon = ({ size }: P) => (
 export const ArrowIcon = ({ size }: P) => (
   <svg {...base(size)}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 );
+/** Points down; turned by CSS for "collapsed". */
+export const ChevronIcon = ({ size }: P) => (
+  <svg {...base(size)}><path d="M6 9l6 6 6-6" /></svg>
+);
 export const CheckIcon = ({ size }: P) => (
   <svg {...base(size)}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 );

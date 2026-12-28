@@ -1,13 +1,14 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AiReview, countWords } from "../../components/AiReview";
 import { GreekInput } from "../../components/GreekInput";
-import { SpeakerIcon } from "../../components/Icons";
+import { BookIcon, CloseIcon, SpeakerIcon } from "../../components/Icons";
 import { SpeakButton } from "../../components/ui";
 import { wordKey, type Word } from "../../data/words";
 import { fixFinalSigma } from "../../lib/greek";
 import { useProgress } from "../../lib/progress";
 import { speak, speakAll, stopSpeaking } from "../../lib/speech";
 import { essayPrompt, speakPrompt, writePrompt } from "../../program/aiPrompts";
+import { markSegments, type TextFocus } from "../../program/focus";
 import type { Step, WriteHint } from "../../program/types";
 import { Rules } from "../grammar/TopicView";
 import { FocusTop } from "../practice/Session";
@@ -97,9 +98,100 @@ export function WordsStep({ frame, words, onDone }: { frame: Frame; words: Word[
   );
 }
 
+/**
+ * The rule of the lesson's grammar step(s), opened over a text step. A native modal <dialog>: focus
+ * stays inside, Esc and a tap outside close it, focus returns to the button. Opening it marks nothing
+ * done and does not move the lesson.
+ */
+export function RuleSheet({ rules, onClose }: { rules: TextFocus["rules"]; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="rule-sheet"
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && ref.current.close()}
+    >
+      <header className="rule-sheet-top">
+        <span className="step-label">{rules.length > 1 ? "Правила урока" : "Правило урока"}</span>
+        <button type="button" className="icon-btn" aria-label="Закрыть" onClick={() => ref.current?.close()}>
+          <CloseIcon />
+        </button>
+      </header>
+      <div className="rule-sheet-body">
+        {rules.map((r, i) => (
+          <section key={r.index}>
+            <h2 className="step-title" id={i === 0 ? titleId : undefined}>
+              {r.step.title}
+            </h2>
+            <div className="rules lesson-rules">
+              <Rules blocks={r.step.blocks} />
+            </div>
+          </section>
+        ))}
+      </div>
+    </dialog>
+  );
+}
+
+/**
+ * Above a text that comes before the rule: what to notice in it, and a peek at the rule. Not a built
+ * sentence: a caption («Новое в диалоге»), the rule's name as it is, then where the rule comes.
+ */
+function TextFocusLine({ focus, marked }: { focus: TextFocus; marked: boolean }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  // Safari does not focus a clicked button, so the dialog cannot hand focus back by itself.
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+  return (
+    <div className="text-focus">
+      <div className="text-focus-body">
+        <p className="text-focus-lead">{focus.lead}</p>
+        {focus.names.map((n, i) => (
+          <p key={i} className="text-focus-name">
+            {n}
+          </p>
+        ))}
+        <p className="text-focus-where">
+          {focus.where}
+          {marked && (
+            <>
+              . Эти формы <mark className="new-form">выделены</mark>
+            </>
+          )}
+        </p>
+      </div>
+      <button ref={button} type="button" className="btn btn-small" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <BookIcon size={16} /> {focus.rules.length > 1 ? "Правила" : "Правило"}
+      </button>
+      {open && <RuleSheet rules={focus.rules} onClose={close} />}
+    </div>
+  );
+}
+
 /** A dialogue or a reading text: Greek first, translation on tap; can be played aloud as a whole. */
-export function TextStep({ frame, step, onDone }: { frame: Frame; step: Extract<Step, { kind: "dialogue" | "reading" }>; onDone: () => void }) {
+export function TextStep({
+  frame,
+  step,
+  focus,
+  onDone,
+}: {
+  frame: Frame;
+  step: Extract<Step, { kind: "dialogue" | "reading" }>;
+  focus?: TextFocus | null;
+  onDone: () => void;
+}) {
   const lines = step.kind === "dialogue" ? step.lines : step.text.map((t) => ({ who: "", ...t }));
+  const marked = !!focus && lines.some((l) => l.mark?.length);
   const [shown, setShown] = useState<Set<number>>(new Set());
   const [all, setAll] = useState(false);
   const [playing, setPlaying] = useState(-1);
@@ -127,6 +219,7 @@ export function TextStep({ frame, step, onDone }: { frame: Frame; step: Extract<
       }
     >
       <h2 className="step-title">{step.title}</h2>
+      {focus && <TextFocusLine focus={focus} marked={marked} />}
       <div className="row wrap">
         <button className={`btn ${hidden ? "btn-primary" : ""}`} onClick={playAll}>
           <SpeakerIcon size={18} /> {hidden ? "Слушать" : "Прослушать всё"}
@@ -150,7 +243,11 @@ export function TextStep({ frame, step, onDone }: { frame: Frame; step: Extract<
             {l.who && <span className="who">{l.who}</span>}
             <div className="line-body">
               <div className="row">
-                <span className="el line-el">{l.el}</span>
+                <span className="el line-el">
+                  {marked
+                    ? markSegments(l.el, l.mark).map((seg, k) => (seg.marked ? <mark key={k} className="new-form">{seg.text}</mark> : seg.text))
+                    : l.el}
+                </span>
                 <SpeakButton text={l.el} size={18} />
               </div>
               {(all || shown.has(i)) && <span className="muted line-ru">{l.ru}</span>}

@@ -12,6 +12,8 @@
     "validate:program": "node scripts/validate-program.mjs",
     "test:answers": "node scripts/check-answers.mjs",
     "test:merge": "node scripts/check-merge.mjs",
+    "test:drills": "node scripts/check-drills.mjs",
+    "test:support": "node scripts/check-support.mjs",
     "smoke": "node scripts/smoke-lessons.mjs",
     "render:icons": "node scripts/render-icons.mjs"
   },

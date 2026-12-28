@@ -8,8 +8,8 @@ interface Progress {
   items: Map<string, ItemState>;
   meta: Record<string, unknown>;
   activity: DayActivity[];
-  /** Record an answer for an item (creating it if new). */
-  answer(key: string, ok: boolean): void;
+  /** Record an answer for an item (creating it if new). `supported`: with the lesson's rule in view (see leitner.ts). */
+  answer(key: string, ok: boolean, supported?: boolean): void;
   /** Put items into box 1 without answering, spreading their first review over `spreadDays`. */
   introduce(keys: string[], spreadDays?: number): void;
   setMeta(key: string, value: unknown): void;
@@ -37,10 +37,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     void reload();
   }, [reload]);
 
-  const answer = useCallback((key: string, ok: boolean) => {
+  const answer = useCallback((key: string, ok: boolean, supported = false) => {
     const on = today();
     setItems((prev) => {
-      const next = leitnerAnswer(prev.get(key), key, ok, on);
+      const next = leitnerAnswer(prev.get(key), key, ok, on, supported);
       void store.saveItems([next]);
       return new Map(prev).set(key, next);
     });

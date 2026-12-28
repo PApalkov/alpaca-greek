@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { diffMarks, type Mark } from "../lib/diff";
-import { checkAnswer, fixFinalSigma, type Verdict } from "../lib/greek";
+import { checkAnswer, digitMarkTargets, fixFinalSigma, type CheckOptions, type Verdict } from "../lib/greek";
 import { usePracticeSettings } from "../lib/settings";
 
 /**
  * A typed answer with an optional second attempt: the first miss highlights the wrong letters
  * (without showing the answer) and keeps the text for fixing; the second miss is final.
- * `onFinal(verdict, retried)`: retried = it took the second attempt.
+ * `onFinal(verdict, retried)`: retried = it took the second attempt. `check`: options of checkAnswer (digits).
  */
-export function useTypedAnswer(answers: string[], onFinal: (verdict: Verdict, retried: boolean) => void) {
+export function useTypedAnswer(answers: string[], onFinal: (verdict: Verdict, retried: boolean) => void, check: CheckOptions = {}) {
   const { secondChance } = usePracticeSettings();
   const [text, setText] = useState("");
   const [marks, setMarks] = useState<Mark[] | null>(null);
@@ -18,9 +18,11 @@ export function useTypedAnswer(answers: string[], onFinal: (verdict: Verdict, re
     if (!text.trim()) return;
     const typed = fixFinalSigma(text);
     setText(typed);
-    const verdict = checkAnswer(typed, answers);
+    const verdict = checkAnswer(typed, answers, check);
     if (verdict !== "correct" && secondChance && !retrying) {
-      setMarks(diffMarks(typed, answers));
+      // With digits on, compare with the keys written the way the learner wrote the numbers (25, 6:30, 40,80 €),
+      // so right digits are not marked red against the words.
+      setMarks(check.digits ? diffMarks(typed.replace(/\s*€/g, " €"), [...answers, ...digitMarkTargets(typed, answers)]) : diffMarks(typed, answers));
       return;
     }
     onFinal(verdict, retrying);

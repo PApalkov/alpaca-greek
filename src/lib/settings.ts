@@ -68,4 +68,15 @@ export function useSidebarCollapsed(): [collapsed: boolean, set: (collapsed: boo
   return [value === "collapsed", (c) => sidebarSetting.write(c ? "collapsed" : "open")];
 }
 
+const ruleCardSetting = deviceSetting("alpaca.ruleCard");
+
+/**
+ * The rule card above a lesson's practice step, open or folded, as the learner last left it on this
+ * device (a UI choice: not progress, not in the backup). `chosen` is false until it is first folded or opened.
+ */
+export function useRuleCardOpen(): [open: boolean, set: (open: boolean) => void, chosen: boolean] {
+  const value = ruleCardSetting.use();
+  return [value !== "folded", (open) => ruleCardSetting.write(open ? "open" : "folded"), value !== ""];
+}
+
 export const isTouch = () => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;

@@ -11,28 +11,33 @@ npm run build      # production build in dist/
 npm run preview    # serve dist/ (the service worker works here, not in dev)
 ```
 
-Checks: `npm run typecheck`, `npm run validate:program` (course content), `npm run test:answers` (answer checker), `npm run smoke -- e2` (opens every lesson of an epoch in headless Chrome; run `npm run build` first).
+Checks: `npm run typecheck`, `npm run validate:program` (course content), `npm run test:answers` (answer checker), `npm run test:merge` (merging two devices), `npm run test:drills`, `npm run test:support` (the rule card: scheduling, the cards, a simulation of the course), `npm run smoke -- e2` (opens every lesson of an epoch in headless Chrome; run `npm run build` first).
 
 **Deploy:** every push to `main` builds and publishes to GitHub Pages (`.github/workflows/deploy.yml`): https://papalkov.github.io/alpaca-greek/. Install on a device: open that URL in Safari, then **Share → Add to Home Screen** on iPhone, or **File → Add to Dock** on Mac. Progress lives in the browser of each device (IndexedDB), so keep the URL stable.
 
 ## Sections
 
 - **Сегодня** — the current lesson of the course. One lesson is a single flow:
-  1. Warm-up: due cards and due exercises from earlier lessons
+  1. Warm-up: due cards and due exercises from earlier lessons (at most 8 exercises: real mistakes first, the newest first, then the lowest boxes; up to 6 of them are ones answered with the rule in view, newest lesson first, wrong before right, see step 5)
   2. New words (from the deck, so they enter the Leitner box)
-  3. A dialogue or text that uses those words
+  3. A dialogue or text that uses those words. Above it, a caption «Новое в диалоге» (or «Собираем вместе…» before a summary) and the rule's name say what comes next, «Правило» opens it in a sheet without leaving the text, and the forms the rule teaches are highlighted in the lines
   4. The grammar that the dialogue used
-  5. Practice with only those words and that grammar: typed gaps, translation, dictation, sentence building, finding the mistake
+  5. Practice with only those words and that grammar: typed gaps, translation, dictation, sentence building, finding the mistake. Above the exercises, «Правило»: a short card of the rule, built automatically from the grammar step(s) before the practice (`ruleCard` in `src/program/focus.ts`): the name, one table (the one marked `card: true`, else the first that is not an `aside`; at most 12 rows, those the step's typed answers use first, the rest behind «Ещё N строк — открыть правило целиком»; a table wider than the phone scrolls sideways and says so), up to two short rule lines (paragraphs marked `card: true` first; a long paragraph by as many leading sentences as fit 150 characters). Folded by default on every screen (one line: «Правило», the rule's name, «Целиком»); open or folded as last left on this device (`alpaca.ruleCard` in localStorage, not progress); «Целиком» opens the full rule in a sheet. No card on a practice step without a gap or a translation (a listening step). A typed answer (gap or translation) given while the card was open and on screen, or after opening the full rule, is recorded as «с правилом» (`sup` on the progress record, `src/lib/support.ts`): «Верно, с правилом перед глазами — повторим без него»; a right one does not move the exercise up and brings it back without the rule. Dictation, tiles, finding the mistake and comprehension questions are recorded as usual, card open or not. An exercise already known (box 3 and up, a lesson done again) answered right with the rule leaves its record untouched (only the day's activity counts it) and gets a plain «Верно»
   6. Writing about yourself, with a self-ticking checklist and a model text
+  7. «Без правила», after the writing and before the closing role-play: up to six of today's exercises answered with the rule (wrong ones first, then lesson order), with no card and no «Показать варианты» (recall only; «Не знаю» shows the answer); after a mistake the rule's name and «Открыть». Skipped below three, never a gate, not a step (step indexes and exercise keys do not change; a break taken just before it comes back to it). The rest come back in the next warm-ups, newest lesson first: over the written course at a lesson a day, 81% the next day and all within a week (`npm run test:support`)
 
   Leaving mid-lesson remembers the step. «Шаги» in the lesson header opens any step in any order. «Изменить» sets the current lesson by hand, for example when the phone and the Mac are at different lessons.
 - **Курс** — 8 epochs («разделы» in the UI) × 20 lessons to A2 (`src/program/curriculum.ts`), about 150 hours with warm-ups and AI tasks. Every epoch has four units: three core lessons, a practice lesson (long texts, listening comprehension, transformations, translation), and a task (an essay and a role-play reviewed by AI). The last lesson is a test in the Ελληνομάθεια format. Every core and practice lesson ends with «Разговор», a short voice role-play for the voice mode of ChatGPT or Claude: the link opens the chat with the prompt filled in, and the prompt can be copied for any other AI. The page shows written lessons, done marks, your texts, and the outline of what is not written yet.
 - **AI review** ([docs/AI_REVIEW.md](docs/AI_REVIEW.md)) — essay and speaking steps, plus «Свой текст на проверку» for any text, build a ready prompt for ChatGPT or Claude (copy it, or open the chat with it). You paste the answer back: the app saves the score, and every mistake becomes a personal «Исправь свою ошибку» exercise in the Leitner box («Мои ошибки», and the warm-up).
 - **Слова** — the full deck, separate from the course: 1286 words in 216 days from `greek_cards.pdf`, each with transcription, past tense and two examples. Learning a day puts its cards into box 1. Reviews follow the same 5-box Leitner intervals as the paper cards (1, 2, 4, 7, 14 days), and a correct answer from box 5 marks the word as learned. Russian→Greek cards ask you to type the word. «День плана» sets which deck day comes next.
-- **Грамматика** — a reference by topic, collected from the `grammar` steps of the lessons (each step names its `topic`, see `src/grammar/reference.ts`), so a new epoch appears there by itself. «Слова → Слова из уроков» lists the words of every started lesson the same way. Eight drills are attached to the topics or listed below them:
+- **Грамматика** — a reference by topic, collected from the `grammar` steps of the lessons (each step names its `topic`, see `src/grammar/reference.ts`), so a new epoch appears there by itself. «Слова → Слова из уроков» lists the words of every started lesson the same way. Sixteen drills are attached to the topics («Тренировать») or listed below them:
   - **Nouns:** gender, plural, accusative, genitive.
   - **Sentences:** case in a sentence, building a sentence from word tiles, and finding the mistake.
-  - **Verbs:** present tense (groups A and B, plus irregular verbs).
+  - **Verbs:** present tense (groups A and B, plus irregular verbs), past (the aorist of 94 verbs and the ready forms ήθελα, ήξερα: from the present, the stress and the augment in the plural, «ты / он / они»), future (θα + present where it is the one future or the lesson uses it, and δεν θα).
+  - **Pronouns, prepositions, adjectives:** short object pronouns (τον / τη / το…, του / της / τους, με / σε / μας / σας, Δεν τον βλέπω), strong forms after a preposition (για μένα); which preposition (на автобусе → με το λεωφορείο), σε + article, από / με / για / χωρίς / μέχρι, δίπλα σε / απέναντι από; adjective agreement, comparison (πιο… από), πολύς; μου αρέσει / αρέσουν, δεν μου αρέσει, μου αρέσει να…, μου άρεσε, με πονάει.
+  - **Numbers and time:** prices, numbers with nouns in gender (τρεις μέρες, τρία παιδιά), ordinals; the clock, days, months, seasons, dates, years; πριν από, εδώ και, σε (через), από … μέχρι.
+
+  The eight newer drills are generated from data tables (`src/grammar/aorist.ts`, `src/grammar/forms.ts`) by `src/grammar/drills.ts`, with a fixed, capped question set each; `npm run test:drills` checks that every word in them is taught in sections 1–5.
 
   Each topic has a cheat sheet and 10-item drills, and the same Leitner boxes decide what comes back. Answers are typed; «Показать варианты» is a hint, and a hinted answer is not counted as known. Typing is strict about stress: «Почти: ударение» counts as a mistake. Wrong options are the mistakes the homework warns about: wrong article, wrong case, a stress that did not move (`τους άνθρωπους`), and `τη/την`. **Практика** mixes due and weak items from every topic. A wrong answer comes back once at the end of the round.
 - **Статистика** — answers over 28 days, accuracy per topic, card direction, and JSON backup and restore.
@@ -70,11 +75,17 @@ You don't need a Greek keyboard. In answer fields, Latin keys type Greek letters
 | `src/grammar/sentences.ts` | Homework sentences with `{noun:slot}` gaps |
 | `src/grammar/practice.ts` | "Find the mistake" and "build the sentence" items |
 | `src/grammar/verbs.ts` | Present tense: group A, group B, irregular |
+| `src/grammar/aorist.ts` | The aorist table: 94 verbs by type (-σα, -ψα, -ξα, -ησα, -ασα, -ηκα, irregular) and ήθελα, ήξερα; append-only |
+| `src/grammar/forms.ts` | Tables for the generated drills: numbers, clock and dates, pronoun frames, prepositions, adjectives, future verbs, «нравится / болит»; append-only |
+| `src/grammar/drills.ts` | Generators of the eight generated drills (ids are derived from the data) |
 | `src/grammar/questions.ts` | Item types (choice / build / spot / translate / listen), topics, cheat sheets |
+| `scripts/check-drills.mjs` | Drill checks: old ids unchanged (`scripts/fixtures/`), answers accepted, wrong options really wrong, only taught words |
 | `src/sections/practice/Session.tsx` | The practice engine for every exercise type |
 | `src/components/GreekInput.tsx` | Greek input: Latin→Greek mapping, accent key, on-screen keypad |
-| `src/lib/greek.ts` | Answer checking (strict about stress, reports accent-only mistakes) |
-| `src/lib/leitner.ts` | Box intervals and scheduling |
+| `src/lib/greek.ts` | Answer checking (strict about stress, reports accent-only mistakes; numbers in digits where they are not what is tested: dictation, the time drill) |
+| `src/lib/leitner.ts` | Box intervals and scheduling (a supported right answer keeps its box, due tomorrow; from box 3 it only counts) |
+| `src/lib/support.ts` | «С правилом, потом без правила»: what can be supported (gaps, translations), the end-of-lesson round's choice and the warm-up's share; tested by `scripts/check-support.mjs` |
+| `src/sections/lesson/RuleCard.tsx` | The rule card above a practice step, whether it is open and on screen, and «Правило» after a mistake in the round |
 | `src/storage/` | `ProgressStore` interface + IndexedDB (Dexie) implementation |
 | `src/components/Alpaca.tsx` | The mascot (laurel, sunglasses, meander bandana; moods: calm, happy, sad, think) and the round brand badge |
 | `src/components/Scene.tsx` | 12 lesson covers (Larnaca and Cyprus places), chosen per lesson by `scene` |
@@ -83,7 +94,7 @@ You don't need a Greek keyboard. In answer fields, Latin keys type Greek letters
 | `.claude/skills/epoch/` | The epoch pipeline skill for Claude Code |
 | `docs/reviews/` | Independent reviews of each epoch, with what was applied |
 
-To add a grammar topic, add nouns or sentences and a `Topic` entry in `questions.ts`. Question ids are stored in progress, so append new sentences at the end instead of inserting them in the middle.
+To add a grammar topic, add nouns or sentences and a `Topic` entry in `questions.ts` (append it at the end of `TOPICS`), or a generator in `drills.ts`, and set `drill` on its entry in `reference.ts`. Question ids are stored in progress, so append new sentences and table rows at the end instead of inserting them in the middle, and run `npm run test:drills`.
 
 ## Updating the word deck
 

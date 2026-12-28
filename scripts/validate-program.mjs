@@ -12,6 +12,9 @@ await loadEpochs(WRITTEN_EPOCHS);
 const EPOCHS = loadedEpochs();
 const { wordByEl } = await server.ssrLoadModule("/src/data/words.ts");
 const { normalizeAnswer } = await server.ssrLoadModule("/src/lib/greek.ts");
+const { markAt, markRanges, textFocus, leadingSentences, CARD_LINE } = await server.ssrLoadModule("/src/program/focus.ts");
+/** Articles, also merged with σε, and the clitics that look the same: a word after one of them may play another role. */
+const ARTICLE = new Set("ο η το οι τα τον τη την τους τις του της των ένας ένα έναν μια μία στο στη στην στον στα στους στις".split(" "));
 
 const errors = [];
 const warnings = [];
@@ -84,6 +87,40 @@ for (const epoch of EPOCHS) {
       for (const k of ["reading", "practice", "essay", "speak"]) if (!kinds.includes(k)) err(at, `test lesson needs a "${k}" step`);
       if (!lesson.steps.some((s) => (s.kind === "reading" || s.kind === "dialogue") && s.listenFirst)) err(at, "test lesson needs a listening text (listenFirst)");
     }
+
+    // Noticing: a text before a grammar step marks the forms its rule teaches (src/program/focus.ts).
+    lesson.steps.forEach((step, si) => {
+      if (step.kind === "grammar" && step.focus !== undefined && !step.focus.trim()) err(`${at}.steps[${si}]`, "empty focus");
+      if (step.kind === "grammar" && step.focus && /^[а-яё]/.test(step.focus)) warn(`${at}.steps[${si}]`, `focus is shown on its own line like a title: start it with a capital («${step.focus}»)`);
+      if (step.kind !== "dialogue" && step.kind !== "reading") return;
+      const lines = step.kind === "dialogue" ? step.lines : step.text;
+      const marks = lines.reduce((n, l) => n + (l.mark?.length ?? 0), 0);
+      const focus = textFocus(lesson, si);
+      lines.forEach((l, i) => {
+        const lat = `${at}.steps[${si}].${step.kind === "dialogue" ? "lines" : "text"}[${i}]`;
+        for (const m of l.mark ?? []) if (!markAt(l.el, m).length) err(lat, `mark "${m}" is not a whole word or phrase of the line: "${l.el}"`);
+        if (l.mark && new Set(l.mark).size !== l.mark.length) err(`${at}.steps[${si}]`, `repeated mark in "${l.el}"`);
+        if (!l.mark?.length) return;
+        // What the learner sees: an occurrence inside a longer shown mark is covered on purpose
+        // («την πρώτη Απριλίου» over «πρώτη Απριλίου»); anything else that is dropped or doubled is a slip.
+        const { all, shown } = markRanges(l.el, l.mark);
+        const inside = (r) => shown.some((s) => s !== r && s.start <= r.start && r.end <= s.end);
+        l.mark.forEach((m, k) => {
+          const own = all.filter((r) => r.mark === k);
+          if (!own.length) return;
+          if (!shown.some((r) => r.mark === k)) warn(lat, `mark "${m}" overlaps an earlier mark and is not shown: "${l.el}"`);
+          else if (own.some((r) => !shown.includes(r) && !inside(r))) warn(lat, `mark "${m}" half-overlaps another mark, one occurrence is not shown: "${l.el}"`);
+          // Every occurrence is highlighted. A repeated verb (είπε … είπε) is the same form twice and fine;
+          // the same word once bare and once after an article plays two roles (μόνο μαύρο / το μαύρο,
+          // πρώτη Απριλίου / την πρώτη Απριλίου): add the longer stretch as a mark so it wins there.
+          const free = own.filter((r) => !inside(r));
+          const roles = new Set(free.map((r) => ARTICLE.has(l.el.slice(0, r.start).match(/([\p{L}\p{M}]+)\s+$/u)?.[1].toLowerCase() ?? "")));
+          if (roles.size > 1) warn(lat, `mark "${m}" occurs ${free.length} times, bare and after an article, and every one is highlighted: add the longer stretch as a mark, or lengthen this one ("${l.el}")`);
+        });
+      });
+      if (marks && !focus) warn(`${at}.steps[${si}]`, "marks in a text with no grammar step after it: they are not shown");
+      if (!marks && focus && type === "core") warn(`${at}.steps[${si}]`, `no marks: highlight the forms of «${focus.rules.map((r) => r.step.title).join(" + ")}» in the ${step.kind}`);
+    });
 
     lesson.steps.forEach((step, si) => {
       const sat = `${at}.steps[${si}]`;
@@ -292,6 +329,15 @@ for (const epoch of EPOCHS)
         }
         if (step.blocks.every((b) => b.aside || (b.on && !b.on.includes(step.topic))))
           err(lesson.id, `grammar step «${step.title}» shows nothing on its own topic page`);
+        // `card: true` picks the table and the lines of the practice step's rule card (src/program/focus.ts).
+        for (const b of step.blocks) {
+          if ("card" in b && ((b.kind !== "table" && b.kind !== "p") || b.card !== true))
+            err(lesson.id, `grammar step «${step.title}»: "card" is only \`card: true\` on a table or a paragraph`);
+          if (b.kind === "p" && b.card && leadingSentences(b.text).length > CARD_LINE)
+            err(lesson.id, `grammar step «${step.title}»: a \`card\` paragraph whose first sentence is longer than ${CARD_LINE} characters`);
+        }
+        if (step.blocks.filter((b) => b.kind === "table" && b.card).length > 1) err(lesson.id, `grammar step «${step.title}»: at most one table has \`card: true\``);
+        if (step.blocks.filter((b) => b.kind === "p" && b.card).length > 2) err(lesson.id, `grammar step «${step.title}»: at most two paragraphs have \`card: true\``);
       }
 
 // «Коротко» of the topic pages

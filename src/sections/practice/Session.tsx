@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Alpaca } from "../../components/Alpaca";
 import { GreekInput } from "../../components/GreekInput";
 import { Marks, useTypedAnswer } from "../../components/TypedAnswer";
@@ -7,8 +7,10 @@ import { ProgressBar, SpeakButton } from "../../components/ui";
 import { StepMenu } from "../../components/StepMenu";
 import { questionKey, type BuildItem, type ChooseItem, type Item, type ListenItem, type Question, type SpotItem, type TranslateItem } from "../../grammar/questions";
 import { normalizeAnswer, type Verdict } from "../../lib/greek";
+import { keepsKnown } from "../../lib/leitner";
 import { useProgress } from "../../lib/progress";
 import { shouldRequeue, usePracticeSettings } from "../../lib/settings";
+import { supportCounts } from "../../lib/support";
 import { speak, speakAll } from "../../lib/speech";
 
 interface Result {
@@ -23,6 +25,16 @@ interface Result {
   retried?: boolean;
   /** What the learner typed (for the feedback line). */
   typed?: string;
+  /** Answered with the lesson's rule («Правило») in view: recorded as supported (see src/lib/support.ts). */
+  supported?: boolean;
+}
+
+/** The lesson's rule card in a practice step: whether it was in view while the current exercise was on screen. */
+export interface SupportTracker {
+  /** A new exercise is on screen. */
+  begin(): void;
+  /** The card was open, or the rule sheet was opened, since `begin`. */
+  used(): boolean;
 }
 
 interface Entry {
@@ -38,6 +50,11 @@ export function Session({
   title,
   onRestart,
   next: nextStep,
+  top,
+  support,
+  afterWrong,
+  summaryNote,
+  noOptions,
 }: {
   items: Item[];
   exitHref: string;
@@ -46,21 +63,43 @@ export function Session({
   onRestart?: () => void;
   /** In the daily lesson: continue to the next block or take a break. */
   next?: { label: string; onClick: () => void; pause: () => void };
+  /** Above every exercise and kept between them: the lesson's rule card, or a note on the round. */
+  top?: ReactNode;
+  /** With a rule card: answers given with it in view are recorded as supported. */
+  support?: SupportTracker;
+  /** Under the right answer after a mistake, e.g. a way to open the rule. */
+  afterWrong?: (item: Item) => ReactNode;
+  /**
+   * The line under the score at the end, without and with mistakes. `supported`: without mistakes,
+   * but some answers were given with the rule in view.
+   */
+  summaryNote?: { clean?: string; mistakes?: string; supported?: string };
+  /** No «Показать варианты»: the round without the rule asks for recall only. */
+  noOptions?: boolean;
 }) {
-  const { answer } = useProgress();
+  const { answer, items: progress } = useProgress();
   const { repeatMistakes } = usePracticeSettings();
   const [queue, setQueue] = useState<Entry[]>(() => items.map((item) => ({ item, retry: false })));
   const [pos, setPos] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [mistakes, setMistakes] = useState<{ item: Item; result: Result }[]>([]);
+  const [supportedCount, setSupportedCount] = useState(0);
 
   const entry = queue[pos];
+  // Before the browser paints the exercise: what the card shows from now on counts for this one.
+  useLayoutEffect(() => support?.begin(), [pos]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const report = (r: Result) => {
+  const report = (given: Result) => {
+    const key = questionKey(entry.item);
+    const used = !!support && !entry.retry && supportCounts(entry.item) && support.used();
+    const ok = isKnown(given);
+    // A known exercise answered right with the rule in view: left as it was (leitner.ts), so a plain «Верно».
+    const supported = used && !keepsKnown(progress.get(key), ok);
+    const r = { ...given, supported };
     setResult(r);
-    const ok = isKnown(r);
     if (!entry.retry) {
-      answer(questionKey(entry.item), ok);
+      answer(key, ok, used);
+      if (supported) setSupportedCount((n) => n + 1);
       if (!ok) setMistakes((m) => [...m, { item: entry.item, result: r }]);
     }
     // A mistake comes back at the end of the round (not recorded again), as the settings say.
@@ -87,9 +126,11 @@ export function Session({
               <span>/{first}</span>
             </div>
             <p className="muted">
-              {mistakes.length === 0
-                ? "Без ошибок. Эти задания вернутся позже, когда начнут забываться"
-                : "Ошибки вернутся в следующих тренировках раньше остальных"}
+              {mistakes.length > 0
+                ? summaryNote?.mistakes ?? "Ошибки вернутся в следующих тренировках раньше остальных"
+                : supportedCount > 0 && summaryNote?.supported
+                  ? summaryNote.supported
+                  : summaryNote?.clean ?? "Без ошибок. Эти задания вернутся позже, когда начнут забываться"}
             </p>
           </div>
           {mistakes.length > 0 && (
@@ -125,16 +166,17 @@ export function Session({
   return (
     <div className="focus">
       <FocusTop exitHref={exitHref} value={pos} max={queue.length} label={`${pos + 1} / ${queue.length}`} title={title} />
-      <div className="focus-body" key={pos}>
+      {top}
+      <div className={`focus-body${top ? " under-top" : ""}`} key={pos}>
         {entry.retry && <span className="badge">ещё раз</span>}
-        {entry.item.kind === "choice" && <ChoiceView q={entry.item} result={result} onResult={report} />}
+        {entry.item.kind === "choice" && <ChoiceView q={entry.item} result={result} onResult={report} noOptions={noOptions} />}
         {entry.item.kind === "build" && <BuildView q={entry.item} result={result} onResult={report} />}
         {entry.item.kind === "spot" && <SpotView q={entry.item} result={result} onResult={report} />}
         {entry.item.kind === "translate" && <TranslateView q={entry.item} result={result} onResult={report} />}
         {entry.item.kind === "listen" && <ListenView q={entry.item} result={result} onResult={report} />}
         {entry.item.kind === "choose" && <ChooseView q={entry.item} result={result} onResult={report} />}
       </div>
-      {result && <Feedback result={result} onNext={next} />}
+      {result && <Feedback result={result} onNext={next} extra={!isKnown(result) && !result.supported ? afterWrong?.(entry.item) : undefined} />}
     </div>
   );
 }
@@ -155,14 +197,16 @@ export function FocusTop({ exitHref, value, max, label, title }: { exitHref: str
   );
 }
 
-function Feedback({ result, onNext }: { result: Result; onNext: () => void }) {
+function Feedback({ result, onNext, extra }: { result: Result; onNext: () => void; extra?: ReactNode }) {
   const ok = result.verdict === "correct";
   const label = ok
     ? result.hinted
       ? "Верно, но с подсказкой — повторим ещё"
       : result.retried
         ? "Верно со второй попытки — повторим ещё"
-        : "Верно"
+        : result.supported
+          ? "Верно, с правилом перед глазами — повторим без него"
+          : "Верно"
     : result.verdict === "accent"
       ? "Почти: ударение"
       : "Правильный ответ";
@@ -183,6 +227,7 @@ function Feedback({ result, onNext }: { result: Result; onNext: () => void }) {
             </div>
           )}
           {result.explain && <div className="small explain">{result.explain}</div>}
+          {extra}
         </div>
         <button className="btn btn-primary" onClick={onNext} autoFocus>
           Дальше <kbd>Enter</kbd>
@@ -208,15 +253,16 @@ function Prompt({ text, filled, state }: { text: string; filled?: string; state?
 
 /**
  * Gap-fill answered by typing: recall works better than recognition. "Показать варианты" turns the
- * question into multiple choice as a hint; a hinted answer is not counted as known.
+ * question into multiple choice as a hint; a hinted answer is not counted as known. `noOptions`
+ * (the round «Без правила»): no such button, «Не знаю» shows the answer.
  */
-function ChoiceView({ q, result, onResult }: { q: Question; result: Result | null; onResult: (r: Result) => void }) {
+function ChoiceView({ q, result, onResult, noOptions }: { q: Question; result: Result | null; onResult: (r: Result) => void; noOptions?: boolean }) {
   const [typing, setTyping] = useState(true);
   const [chosen, setChosen] = useState<string | null>(null);
 
   const finish = (verdict: Verdict, extra: Partial<Result> = {}) =>
     onResult({ verdict, answer: q.say ?? q.answer, explain: q.explain, say: q.say, ...extra });
-  const typed = useTypedAnswer([q.answer, ...(q.accept ?? [])], (verdict, retried) => finish(verdict, { retried, typed: typed.text }));
+  const typed = useTypedAnswer([q.answer, ...(q.accept ?? [])], (verdict, retried) => finish(verdict, { retried, typed: typed.text }), { digits: q.digits });
 
   const choose = (o: string) => {
     if (result) return;
@@ -249,7 +295,7 @@ function ChoiceView({ q, result, onResult }: { q: Question; result: Result | nul
           {!result && (
             <div className="actions">
               <button className="btn btn-quiet" onClick={typed.giveUp}>{typed.retrying ? "Показать ответ" : "Не знаю"}</button>
-              {q.options.length > 1 && !typed.retrying && (
+              {q.options.length > 1 && !typed.retrying && !noOptions && (
                 <button className="btn btn-quiet" onClick={() => setTyping(false)}>Показать варианты</button>
               )}
               <button className="btn btn-primary" onClick={typed.submit} disabled={!typed.text.trim()}>
@@ -391,7 +437,8 @@ function ListenView({ q, result, onResult }: { q: ListenItem; result: Result | n
     const t = setTimeout(() => speak(q.el), 300);
     return () => clearTimeout(t);
   }, [q.el]);
-  const typed = useTypedAnswer([q.el], (verdict, retried) => onResult({ verdict, retried, typed: typed.text, answer: q.el, explain: q.ru }));
+  // The words stay the key: after a right answer typed with digits, the line below shows how they are spelled.
+  const typed = useTypedAnswer([q.el], (verdict, retried) => onResult({ verdict, retried, typed: typed.text, answer: q.el, explain: q.ru }), { digits: q.digits });
   return (
     <>
       <div className="task">
