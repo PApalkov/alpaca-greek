@@ -5,7 +5,8 @@ import { Marks, useTypedAnswer } from "../../components/TypedAnswer";
 import { SpeakButton, plural } from "../../components/ui";
 import { days, wordKey, type Word } from "../../data/words";
 import { today } from "../../lib/dates";
-import type { Verdict } from "../../lib/greek";
+import { diffMarks, type Mark } from "../../lib/diff";
+import { checkAnswer, fixFinalSigma, type Verdict } from "../../lib/greek";
 import { useProgress } from "../../lib/progress";
 import { shouldRequeue, usePracticeSettings } from "../../lib/settings";
 import { href } from "../../lib/router";
@@ -64,6 +65,8 @@ const variants = (el: string) => [el, ...el.split(/[,/]/).map((s) => s.trim()).f
  * Word cards. Russian→Greek: type the word, it is checked automatically (a second attempt with the
  * mistakes highlighted, and "засчитать" for a valid spelling the checker does not know).
  * Greek→Russian: recall, reveal, grade yourself. Forgotten cards come back as the settings say.
+ * A typed word that was missed can be typed once more under the answer, to fix it in memory: it
+ * changes nothing in the record (the card is still a miss), and «Дальше» or an empty Enter skips it.
  */
 export function Flashcards({
   words,
@@ -89,6 +92,10 @@ export function Flashcards({
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [retried, setRetried] = useState(false);
   const [stats, setStats] = useState({ ok: 0, bad: 0 });
+  // Typing a missed word again, with the answer in view.
+  const [copy, setCopy] = useState("");
+  const [copyMarks, setCopyMarks] = useState<Mark[] | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const card = queue[pos];
   const w = card?.word;
@@ -109,6 +116,14 @@ export function Flashcards({
     else typed.giveUp();
   };
   const known = verdict === "correct" && !retried;
+  const submitCopy = () => {
+    if (!w) return;
+    if (!copy.trim()) return grade(false);
+    const again = fixFinalSigma(copy);
+    setCopy(again);
+    if (checkAnswer(again, variants(w.el)) === "correct") setCopied(true);
+    else setCopyMarks(diffMarks(again, variants(w.el)));
+  };
 
   const grade = (ok: boolean) => {
     if (!open) return;
@@ -121,6 +136,9 @@ export function Flashcards({
     typed.reset();
     setVerdict(null);
     setRetried(false);
+    setCopy("");
+    setCopyMarks(null);
+    setCopied(false);
     if (pos + 1 >= nextQueue.length) onDone(nextStats);
     else setPos(pos + 1);
   };
@@ -188,6 +206,15 @@ export function Flashcards({
                   <p className="prompt el">{w.el}</p>
                   <SpeakButton text={w.el} />
                 </div>
+                {verdict !== "correct" &&
+                  (copied ? (
+                    <span className="badge good">Теперь верно</span>
+                  ) : (
+                    <>
+                      {copyMarks && <Marks marks={copyMarks} />}
+                      <GreekInput key={`copy-${pos}`} value={copy} onChange={setCopy} onSubmit={submitCopy} placeholder="Напиши ещё раз, чтобы запомнить" autoFocus compact />
+                    </>
+                  ))}
               </>
             )}
             <p className="muted">[{w.tr}]</p>
