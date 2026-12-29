@@ -94,7 +94,8 @@ export function LessonPlayer({ id }: { id: string }) {
   // it still has something to ask). Everything before that point counts as done, the round included
   // when the lesson was left after it.
   const [start] = useState(() => {
-    const at = parts.findIndex((p) => p.kind === "step" && p.index === resumeAt);
+    // A lesson opened from its beginning starts with the warm-up (part 0), not with its first step.
+    const at = resumeAt > 0 ? parts.findIndex((p) => p.kind === "step" && p.index === resumeAt) : 0;
     const round = parts.findIndex((p) => p.kind === "round");
     return course.resume?.id === id && course.resume.round && round >= 0 && round < at && pickRound().items.length ? round : at;
   });
